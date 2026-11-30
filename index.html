@@ -785,19 +785,29 @@ let TMO=null;
 const tIdx=d=>(dt(d).getDay()+1)%7;
 const tAssigned=(date,lid)=>((TH().weeks[satOf(date)]||{})[lid])||[];
 function tSet(date,lid,ids){const T=TH(),wk=satOf(date);T.weeks[wk]=Object.assign({},T.weeks[wk]);if(ids.length)T.weeks[wk][lid]=ids;else delete T.weeks[wk][lid];if(!Object.keys(T.weeks[wk]).length)delete T.weeks[wk]}
+/* theatre role per resident (his rule 2026-11-30): Observer / Assistant, shown next to the name */
+const TROLES=["","Surgeon","Assistant","Observer"];
+const tRole=id=>((TH().roles||{})[id])||"";
+const tRoleTxt=id=>tRole(id)?` (${tRole(id)})`:"";
+const theatreTags=ids=>dutyNames(ids).map(r=>`<span class="tag" style="margin:0 4px 3px 0">${esc(r.name)} R${r.level}${tRole(r.id)?` · ${esc(tRole(r.id))}`:""}</span>`).join("")||'<span class="note">—</span>';
+function rolesSheet(){const T=TH();T.roles=T.roles||{};
+  openSheet(`<h3>Theatre roles</h3><p class="note">Shown next to the resident's name on the theatre lists.</p>${ST.residents.slice().sort((a,b)=>(b.level||0)-(a.level||0)||a.name.localeCompare(b.name)).map(r=>`<div class="row" style="margin-bottom:6px;align-items:center"><span style="flex:1">${esc(r.name)} R${r.level}</span><select class="f2 trole" data-id="${r.id}" style="width:auto">${TROLES.map(x=>`<option value="${x}" ${tRole(r.id)===x?"selected":""}>${x||"—"}</option>`).join("")}</select></div>`).join("")}
+  <div class="row"><button class="btn p" id="ro_save">Save</button><button class="btn" id="ro_cancel">Cancel</button></div>`);
+  $("#ro_cancel").onclick=closeSheet;
+  $("#ro_save").onclick=()=>{const o={};$$(".trole").forEach(s=>{if(s.value)o[s.dataset.id]=s.value});T.roles=o;save();closeSheet();rerender()}}
 const tDays=m=>moDays(m).filter(d=>TH().lists.some(l=>+l.day===tIdx(d)));
 function theatreOf(id,m){const out=[];tDays(m).forEach(d=>TH().lists.filter(l=>+l.day===tIdx(d)).forEach(l=>{if(tAssigned(d,l.id).includes(id))out.push([d,l])}));return out}
 function vTheatre(){
   const T=TH();if(!TMO)TMO=today().slice(0,7);const t=today();
   let h=`<h2>Theatre</h2><div class="row noprint" style="margin-bottom:12px"><button class="btn" id="tprev">‹</button><b style="flex:1;text-align:center">${moName(TMO)}</b><button class="btn" id="tnext">›</button></div>
-  <div class="row noprint" style="margin-bottom:12px"><button class="btn sm" id="tnow">This month</button>${VIEWER?"":'<button class="btn sm" id="trep">Repeat first week</button><button class="btn sm" id="tlists">Theatre days</button>'}<button class="btn sm" id="tshare">Share month</button><button class="btn sm" onclick="window.print()">Print</button></div>
+  <div class="row noprint" style="margin-bottom:12px"><button class="btn sm" id="tnow">This month</button>${VIEWER?"":'<button class="btn sm" id="trep">Repeat first week</button><button class="btn sm" id="tlists">Theatre days</button><button class="btn sm" id="troles">Roles</button>'}<button class="btn sm" id="tshare">Share month</button><button class="btn sm" onclick="window.print()">Print</button></div>
   <p class="note print-only" style="display:none">${esc(ST.name)} · Theatre ${moName(TMO)}</p>`;
   if(!T.lists.length)return h+(VIEWER?`<div class="empty">No theatre days yet.</div>`:`<div class="empty">Add your theatre days first.<br><br><button class="btn p" id="tlists2">Add theatre days</button></div>`);
   if(!VIEWER)h+=`<p class="note noprint" style="margin-top:0">Tap a day to choose who goes to theatre. Fill the first week, then Repeat first week copies it to the rest of the month by weekday.</p>`;
   h+=`<div class="panel" style="padding:4px 8px;overflow-x:auto"><table class="rep duty"><thead><tr><th style="width:64px">Day</th><th>List</th><th>Residents</th></tr></thead><tbody>`;
   tDays(TMO).forEach(d=>T.lists.filter(l=>+l.day===tIdx(d)).forEach(l=>{const ids=tAssigned(d,l.id);const x=dutyOf(d);
     const warn=ids.filter(i=>dutyOf(addD(d,-1)).oc.includes(i)&&!x.am.includes(i)&&!x.oc.includes(i)).map(resById).filter(Boolean);
-    h+=`<tr ${VIEWER?"":`data-tas="${l.id}|${d}" style="cursor:pointer;${d===t?"background:var(--act-soft)":""}"`}><td><b>${dShort(d)}</b></td><td>${esc(l.name)}${l.place?`<div class="note">${esc(l.place)}</div>`:""}${trTags(l.tr||[])}</td><td>${dutyTags(ids)}${warn.length?`<div class="note" style="color:var(--warn)">${warn.map(r=>esc(r.name)).join(", ")}: after a 24</div>`:""}</td></tr>`}));
+    h+=`<tr ${VIEWER?"":`data-tas="${l.id}|${d}" style="cursor:pointer;${d===t?"background:var(--act-soft)":""}"`}><td><b>${dShort(d)}</b></td><td>${esc(l.name)}${l.place?`<div class="note">${esc(l.place)}</div>`:""}${trTags(l.tr||[])}</td><td>${theatreTags(ids)}${warn.length?`<div class="note" style="color:var(--warn)">${warn.map(r=>esc(r.name)).join(", ")}: after a 24</div>`:""}</td></tr>`}));
   h+=`</tbody></table></div>`;
   const cnt={};tDays(TMO).forEach(d=>T.lists.filter(l=>+l.day===tIdx(d)).forEach(l=>tAssigned(d,l.id).forEach(i=>cnt[i]=(cnt[i]||0)+1)));
   h+=`<h3>Theatre days this month</h3><div class="panel" style="padding:4px 8px"><table class="rep"><tbody>${sortedRes().map(r=>`<tr><td>${esc(r.name)} R${r.level}</td><td class="n"><b>${cnt[r.id]||0}</b></td></tr>`).join("")}</tbody></table></div>`;
@@ -818,10 +828,10 @@ function assignSheet(key){const [lid,date]=key.split("|");const T=TH();const l=T
   $("#ta_save").onclick=()=>{tSet(date,lid,[...document.querySelectorAll("[data-ta]")].filter(c=>c.checked).map(c=>c.dataset.ta));save();closeSheet();rerender()};
 }
 function theatreCount(id,a,b){const T=TH();let n=0;Object.entries(T.weeks).forEach(([wk,W])=>{T.lists.forEach(l=>{const d=addD(wk,+l.day);if(d>=a&&d<=b&&(W[l.id]||[]).includes(id))n++})});return n}
-function theatreText(){const T=TH();let txt=`${ST.name}\nTheatre: ${moName(TMO)}\n`;tDays(TMO).forEach(d=>T.lists.filter(l=>+l.day===tIdx(d)).forEach(l=>{txt+=`\n${fdw(d)} · ${l.name}: ${tAssigned(d,l.id).map(resById).filter(Boolean).map(r=>r.name).join(", ")||"—"}`}));return txt}
+function theatreText(){const T=TH();let txt=`${ST.name}\nTheatre: ${moName(TMO)}\n`;tDays(TMO).forEach(d=>T.lists.filter(l=>+l.day===tIdx(d)).forEach(l=>{txt+=`\n${fdw(d)} · ${l.name}: ${tAssigned(d,l.id).map(resById).filter(Boolean).map(r=>r.name+tRoleTxt(r.id)).join(", ")||"—"}`}));return txt}
 function bindTheatre(){const on=(sel,f)=>{const e=$(sel);if(e)e.onclick=f};
   on("#tprev",()=>{TMO=addMo(TMO,-1);rerender()});on("#tnext",()=>{TMO=addMo(TMO,1);rerender()});on("#tnow",()=>{TMO=today().slice(0,7);rerender()});
-  on("#tlists",listsSheet);on("#tlists2",listsSheet);
+  on("#tlists",listsSheet);on("#troles",rolesSheet);on("#tlists2",listsSheet);
   $$("[data-tas]").forEach(b=>b.onclick=()=>assignSheet(b.dataset.tas));
   on("#tshare",()=>shareText(theatreText()));
   on("#trep",()=>{const T=TH(),days=moDays(TMO),first=days.slice(0,7);if(!first.some(d=>T.lists.some(l=>+l.day===tIdx(d)&&tAssigned(d,l.id).length))){toast("Fill the first week first");return}
@@ -927,7 +937,7 @@ function vMine(){
   moDays(MMO).forEach(d=>{const x=dutyOf(d);let what="";
     if(isRes){if(x.oc.includes(id)){what="24";n24++}else if(x.am.includes(id)){what="Morning";nam++}}
     else{const z=trDay(id,d);what=z.w;if(z.k==="oc")n24++;else if(z.k==="am")nam++;if(z.th.length)what=what?what+" + Theatre":"Theatre"}
-    if(isRes&&theatreOf(id,MMO).some(([td])=>td===d))what=what?what+" + Theatre":"Theatre";
+    if(isRes&&theatreOf(id,MMO).some(([td])=>td===d)){const tt="Theatre"+tRoleTxt(id);what=what?what+" + "+tt:tt}
     if(what)rows.push([d,what])});
   h+=`<div class="panel" style="padding:4px 8px"><table class="rep"><thead><tr><th>Day</th><th>Duty</th></tr></thead><tbody>${rows.map(([d,w])=>`<tr style="${d===t?"background:var(--act-soft)":""}"><td><b>${dShort(d)}</b></td><td>${w.startsWith("24")?`<b>${w}</b>`:w}</td></tr>`).join("")||`<tr><td colspan="2" class="note">No duties this month.</td></tr>`}</tbody></table></div>
   <div class="row noprint" style="margin:8px 0"><button class="btn sm" id="mics">Add to my calendar</button>${VIEWER&&isRes&&id===MYRID?'<button class="btn sm" id="golog">Log a case</button><button class="btn sm" id="goreq">Ask for leave or a swap</button>':""}</div>
@@ -1361,7 +1371,7 @@ function icsFor(k,m){const isRes=k.startsWith("r:"),id=k.slice(2),t=today();cons
   moDays(m).forEach(d=>{const x=dutyOf(d);
     if(isRes){if(x.oc.includes(id))add("d"+d+id,d,8,addD(d,1),8,"24 duty",x.sp?"Specialist: "+x.sp:"");else if(x.am.includes(id))add("m"+d+id,d,8,d,14,"Morning duty","")}
     else{const z=trDay(id,d),u=id.replace(/\W/g,"");if(z.k==="oc")add("s"+d+u,d,8,addD(d,1),8,z.w==="24"?"24 duty":"24 duty (specialist)","");else if(z.k==="am")add("m"+d+u,d,8,d,14,"Morning duty","");z.th.forEach(l=>add("t"+d+l.id+u,d,8,d,14,"Theatre: "+l.name,l.place||""))}});
-  if(isRes)theatreOf(id,m).forEach(([d,l])=>add("t"+d+l.id+id,d,8,d,14,"Theatre: "+l.name,l.place||""));
+  if(isRes)theatreOf(id,m).forEach(([d,l])=>add("t"+d+l.id+id,d,8,d,14,"Theatre: "+l.name+tRoleTxt(id),l.place||""));
   if(isRes){const r=resById(id);lecSorted().filter(l=>l.date>=t&&l.presenter===id).forEach(l=>{const h=+(l.time||"12:00").split(":")[0];add("l"+l.id,l.date,h,l.date,h+1,"Lecture: "+l.title,l.ref||"")});
     examSorted().filter(e=>e.date>=t&&examFor(e,r)).forEach(e=>{const h=+(e.time||"09:00").split(":")[0];add("e"+e.id,e.date,h,e.date,h+2,"Exam: "+e.name,e.topics||"")})}
   return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//ENT Residency//EN","CALSCALE:GREGORIAN","X-WR-CALNAME:"+icsEsc(ST.name)].concat(ev,["END:VCALENDAR"]).join("\r\n")}
@@ -1711,7 +1721,7 @@ async function start(){
    assessment domains, curriculum and framework text stay in English. */
 let LANG="en";try{LANG=localStorage.getItem("ent-lang")==="ar"?"ar":"en"}catch(e){}
 const AR={
-"My schedule":"جدولي","This week":"هذا الأسبوع","Lectures":"المحاضرات","Exams":"الامتحانات","Theatre":"العمليات","Duty roster":"جدول المناوبات","Requests":"الطلبات","Rotations":"الروتيشن","Residents":"المقيمون","Reports":"التقارير","Logbook":"سجل الحالات","Assessments":"التقييمات","Conduct":"المكافآت والعقوبات","Operative levels":"مستويات العمليات","Framework":"الإطار التدريبي","ICD codes":"أكواد ICD","No match.":"ما في نتائج.","Most common ENT procedures (ICD-9-CM) with their usual diagnoses (ICD-10).":"أشهر عمليات الأنف والأذن والحنجرة (ICD-9-CM) مع التشخيصات المعتادة إلها (ICD-10).","Settings":"الإعدادات",
+"My schedule":"جدولي","This week":"هذا الأسبوع","Lectures":"المحاضرات","Exams":"الامتحانات","Theatre":"العمليات","Duty roster":"جدول المناوبات","Requests":"الطلبات","Rotations":"الروتيشن","Residents":"المقيمون","Reports":"التقارير","Logbook":"سجل الحالات","Assessments":"التقييمات","Conduct":"المكافآت والعقوبات","Operative levels":"مستويات العمليات","Framework":"الإطار التدريبي","Theatre roles":"الأدوار بالعمليات","Roles":"الأدوار","Shown next to the resident's name on the theatre lists.":"بتظهر جنب اسم المقيم بليستات العمليات.","ICD codes":"أكواد ICD","No match.":"ما في نتائج.","Most common ENT procedures (ICD-9-CM) with their usual diagnoses (ICD-10).":"أشهر عمليات الأنف والأذن والحنجرة (ICD-9-CM) مع التشخيصات المعتادة إلها (ICD-10).","Settings":"الإعدادات",
 "ENT Residency Program":"برنامج إقامة الأنف والأذن والحنجرة","view only":"عرض فقط","Language":"اللغة",
 "Save":"حفظ","Cancel":"إلغاء","Close":"إغلاق","Delete":"حذف","Remove":"إزالة","Add":"إضافة","Edit":"تعديل","Open":"فتح","Show":"عرض","Send":"إرسال","Done":"تم","Print":"طباعة","Now":"الآن","Excel":"Excel",
 "+ Add":"+ إضافة","+ Add case":"+ إضافة حالة","+ Add day":"+ إضافة يوم","+ Add exam":"+ إضافة امتحان","+ Add lecture":"+ إضافة محاضرة","+ Add procedure":"+ إضافة عملية","+ Add section":"+ إضافة قسم","+ Assign a rotation":"+ تعيين روتيشن","+ Award":"+ مكافأة","+ Penalty":"+ عقوبة","+ Leave":"+ إجازة","+ Duty swap":"+ تبديل مناوبة","+ Mini-CEX":"+ Mini-CEX","+ DOPS":"+ DOPS","+ Add resident":"+ إضافة مقيم","+ Resident":"+ مقيم",

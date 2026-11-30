@@ -528,6 +528,23 @@ const HELLO_LINES=["We wish you a productive and successful day.","Every case to
 const cdSeenK=()=>"ent-cd-seen-"+MYRID;
 function cdNew(){if(!MYRID)return [];let s="";try{s=localStorage.getItem(cdSeenK())||""}catch(e){}return CONDB().filter(x=>x.rid===MYRID&&(x.at||x.date||"")>s)}
 function cdMarkSeen(){if(!MYRID)return;try{localStorage.setItem(cdSeenK(),new Date().toISOString())}catch(e){}}
+/* ================= announcements to everyone (his ask 2026-11-30) ================= */
+const ANN=()=>(Array.isArray(ST.ann)?ST.ann:[]);
+const annRecent=()=>ANN().filter(a=>(a.at||"").slice(0,10)>=addD(today(),-30)).sort((a,b)=>(b.at||"").localeCompare(a.at||""));
+const ANNK="ent-ann-seen";
+const annSeen=()=>{try{return localStorage.getItem(ANNK)||""}catch(e){return ""}};
+const annNew=()=>VIEWER?annRecent().filter(a=>(a.at||"")>annSeen()):[];
+function annMarkSeen(){const a=annRecent()[0];if(a)try{localStorage.setItem(ANNK,a.at)}catch(e){}}
+const annWhen=a=>{const d=(a.at||"").slice(0,10);return d?nDay(d):""};
+function annBox(){const A=annRecent();if(!A.length&&VIEWER)return "";const nw=new Set(annNew().map(a=>a.id));
+  return `<div class="panel" style="margin-bottom:14px;border-color:${nw.size?"var(--act)":"var(--line)"}"><div class="sec-h"><b>📣 <span>Announcements</span></b>${VIEWER?"":'<button class="btn sm p" id="annadd">+ New announcement</button>'}</div>`+
+  (A.length?A.slice(0,5).map(a=>`<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line)"><div dir="auto" style="white-space:pre-wrap;${nw.has(a.id)?"font-weight:600":""}" data-notr>${esc(a.text)}</div><div class="note">${esc(annWhen(a))}${a.by?" · <span data-notr>"+esc(a.by)+"</span>":""}${VIEWER?"":` · <button class="btn sm mini d" data-anndel="${a.id}">Delete</button>`}</div></div>`).join(""):`<p class="note" style="margin:8px 0 0">No announcements yet. What you write here shows on everyone's Home screen and bell.</p>`)+`</div>`}
+function annSheet(){openSheet(`<h3>New announcement</h3><p class="note">Everyone in the program sees it on Home and in the bell. Residents with an email also get it in their next update email.</p><textarea class="f2" id="ann_t" rows="6" dir="auto"></textarea>
+  <div class="row" style="margin-top:10px"><button class="btn p" id="ann_save">Send to everyone</button><button class="btn" id="ann_cancel">Cancel</button></div>`);
+  $("#ann_cancel").onclick=closeSheet;
+  $("#ann_save").onclick=()=>{const t=$("#ann_t").value.trim();if(!t)return;ST.ann=ANN().concat([{id:uid(),text:t,at:new Date().toISOString(),by:myName()||""}]).slice(-30);save();closeSheet();rerender();toast("Announcement sent")}}
+function bindAnn(){const a=$("#annadd");if(a)a.onclick=annSheet;
+  $$("[data-anndel]").forEach(b=>b.onclick=()=>{if(confirm("Delete this announcement?")){ST.ann=ANN().filter(x=>x.id!==b.dataset.anndel);save();rerender()}})}
 function vHome(){
   const t=today(),PN=VIEWER&&!MYTR?{}:pendN(),nm=myName();
   const tile=(tab,ic,label,n)=>`<button class="tile" data-go="${tab}"><span class="ic">${ic}</span><span class="tl-l">${label}</span>${n?`<span class="tl-n">${n}</span>`:""}</button>`;
@@ -546,6 +563,7 @@ function vHome(){
   else tiles=[tile("duty","🗓️","Duty roster"),tile("theatre","🩺","Theatre"),tile("reqs","✉️","Requests",PN.reqs),tile("log","📒","Logbook",PN.log),tile("lectures","🎓","Lectures"),tile("exams","📝","Exams"),tile("people","👥","Residents",PN.people),tile("road","🧭","Board roadmaps"),tile("assess","📊","Assessments"),tile("conduct","⭐","Awards and penalties"),tile("report","📈","Reports"),tile("settings","⚙️","Settings")];
   const hr=new Date().getHours(),greet=hr<12?"Good morning":hr<18?"Good afternoon":"Good evening",ic=hr<6||hr>=18?"🌙":hr<12?"☀️":"🌤️";
   const day=Math.floor(Date.now()/864e5),line=HELLO_LINES[day%HELLO_LINES.length];
+  today_=annBox()+today_;
   return `<div class="hello"><div class="hi-g"><span>${ic}</span> <span>${greet}</span></div><div class="hi-n">${nm?`<span>Welcome</span><span>${LANG==="ar"?"،":","}</span> <span data-notr>${esc(nm)}</span>`:"<span>Welcome</span>"}</div><p class="hi-l">${line}</p><p class="hi-q">What would you like to do?</p></div>${today_}<div class="tiles">${tiles.join("")}</div>`+
     (VIEWER?`<p class="note noprint" style="margin-top:16px">${LIVE&&LIVE.user?"Signed in as "+esc(LIVE.user.email)+". ":""}<button class="btn sm" id="signout">Sign out</button></p>`:"");
 }
@@ -1454,7 +1472,7 @@ function bind(){
   on("#shareday",e=>shareDay(e.currentTarget.dataset.d));
   $$("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
   $$("[data-reg]").forEach(b=>b.onclick=()=>regSheet(b.dataset.reg));
-  bindRoad();bindICD();
+  bindRoad();bindICD();bindAnn();
   // lectures
   v.querySelectorAll("[data-lf]").forEach(b=>b.onclick=()=>{LF=b.dataset.lf;render()});
   const lq=$("#lq");if(lq){lq.oninput=()=>{LQ=lq.value;clearTimeout(lq.t);lq.t=setTimeout(()=>{rerender();const n=$("#lq");n.focus();n.setSelectionRange(n.value.length,n.value.length)},350)}}
@@ -1525,7 +1543,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 const FBV="10.12.2",FB="https://www.gstatic.com/firebasejs/"+FBV+"/";
 let LIVE=null; // {auth,db,fs,user,role,unsub:[]}
 let CFG=null,pendingRender=false,writeT=null,lastWrite=0;
-const PUBLIC_KEYS=["v","name","residents","lectures","exams","defTime","duty","who","trainers","procs","conductCm","theatre","road"];
+const PUBLIC_KEYS=["v","name","residents","lectures","exams","defTime","duty","who","trainers","procs","conductCm","theatre","road","ann"];
 const PRIVATE_KEYS=["scores","att","rotTypes","rot","rp","graduates","frame","lecTypes","examTypes","yearStart","logbook","evals"];
 function pick(o,keys){const r={};keys.forEach(k=>{if(o[k]!==undefined)r[k]=o[k]});return r}
 function isEditing(){const a=document.activeElement;return $("#scrim").classList.contains("open")||(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))}
@@ -1721,7 +1739,7 @@ async function start(){
    assessment domains, curriculum and framework text stay in English. */
 let LANG="en";try{LANG=localStorage.getItem("ent-lang")==="ar"?"ar":"en"}catch(e){}
 const AR={
-"My schedule":"جدولي","This week":"هذا الأسبوع","Lectures":"المحاضرات","Exams":"الامتحانات","Theatre":"العمليات","Duty roster":"جدول المناوبات","Requests":"الطلبات","Rotations":"الروتيشن","Residents":"المقيمون","Reports":"التقارير","Logbook":"سجل الحالات","Assessments":"التقييمات","Conduct":"المكافآت والعقوبات","Operative levels":"مستويات العمليات","Framework":"الإطار التدريبي","Theatre roles":"الأدوار بالعمليات","Roles":"الأدوار","Shown next to the resident's name on the theatre lists.":"بتظهر جنب اسم المقيم بليستات العمليات.","ICD codes":"أكواد ICD","No match.":"ما في نتائج.","Most common ENT procedures (ICD-9-CM) with their usual diagnoses (ICD-10).":"أشهر عمليات الأنف والأذن والحنجرة (ICD-9-CM) مع التشخيصات المعتادة إلها (ICD-10).","Settings":"الإعدادات",
+"My schedule":"جدولي","This week":"هذا الأسبوع","Lectures":"المحاضرات","Exams":"الامتحانات","Theatre":"العمليات","Duty roster":"جدول المناوبات","Requests":"الطلبات","Rotations":"الروتيشن","Residents":"المقيمون","Reports":"التقارير","Logbook":"سجل الحالات","Assessments":"التقييمات","Conduct":"المكافآت والعقوبات","Operative levels":"مستويات العمليات","Framework":"الإطار التدريبي","Announcements":"الإعلانات","+ New announcement":"+ إعلان جديد","New announcement":"إعلان جديد","Send to everyone":"ابعت للكل","Announcement sent":"انبعت الإعلان","Delete this announcement?":"تحذف هالإعلان؟","No announcements yet. What you write here shows on everyone's Home screen and bell.":"ما في إعلانات لسا. اللي بتكتبه هون بيطلع لكل الناس عالرئيسية وبالجرس.","Everyone in the program sees it on Home and in the bell. Residents with an email also get it in their next update email.":"كل اللي بالبرنامج بيشوفوه عالرئيسية وبالجرس، والمقيمين اللي إلهم إيميل بيوصلهم كمان بإيميل التحديثات الجاي.","Theatre roles":"الأدوار بالعمليات","Roles":"الأدوار","Shown next to the resident's name on the theatre lists.":"بتظهر جنب اسم المقيم بليستات العمليات.","ICD codes":"أكواد ICD","No match.":"ما في نتائج.","Most common ENT procedures (ICD-9-CM) with their usual diagnoses (ICD-10).":"أشهر عمليات الأنف والأذن والحنجرة (ICD-9-CM) مع التشخيصات المعتادة إلها (ICD-10).","Settings":"الإعدادات",
 "ENT Residency Program":"برنامج إقامة الأنف والأذن والحنجرة","view only":"عرض فقط","Language":"اللغة",
 "Save":"حفظ","Cancel":"إلغاء","Close":"إغلاق","Delete":"حذف","Remove":"إزالة","Add":"إضافة","Edit":"تعديل","Open":"فتح","Show":"عرض","Send":"إرسال","Done":"تم","Print":"طباعة","Now":"الآن","Excel":"Excel",
 "+ Add":"+ إضافة","+ Add case":"+ إضافة حالة","+ Add day":"+ إضافة يوم","+ Add exam":"+ إضافة امتحان","+ Add lecture":"+ إضافة محاضرة","+ Add procedure":"+ إضافة عملية","+ Add section":"+ إضافة قسم","+ Assign a rotation":"+ تعيين روتيشن","+ Award":"+ مكافأة","+ Penalty":"+ عقوبة","+ Leave":"+ إجازة","+ Duty swap":"+ تبديل مناوبة","+ Mini-CEX":"+ Mini-CEX","+ DOPS":"+ DOPS","+ Add resident":"+ إضافة مقيم","+ Resident":"+ مقيم",
@@ -2059,11 +2077,12 @@ function mySnap(){const rid=MYRID,r=resById(rid);if(!r)return null;const t=today
 const NK=()=>"ent-nseen-"+MYRID;
 function myNotes(){
   if(!VIEWER)return [...(pendN().reqs?[{tab:"reqs",txt:L2(pendN().reqs+" request(s) waiting for you",pendN().reqs+" طلب بانتظارك")}]:[]),...(pendN().log?[{tab:"log",txt:L2(pendN().log+" logbook case(s) waiting for approval",pendN().log+" حالة لوق بوك بانتظار الموافقة")}]:[]),...(pendN().people?[{tab:"people",txt:L2(pendN().people+" new registration(s) to review",pendN().people+" تسجيل جديد بانتظار المراجعة")}]:[])];
-  if(MYTR){const n=pendN().log;return n?[{tab:"log",txt:L2(n+" case(s) waiting for your approval",n+" حالة بانتظار موافقتك")}]:[]}
-  if(!MYRID)return [];
+  const AN=annNew().map(a=>({tab:"home",txt:"📣 "+(a.text.length>90?a.text.slice(0,90)+"…":a.text)}));
+  if(MYTR){const n=pendN().log;return AN.concat(n?[{tab:"log",txt:L2(n+" case(s) waiting for your approval",n+" حالة بانتظار موافقتك")}]:[])}
+  if(!MYRID)return AN;
   const ready=!LIVE||(CCOND!==null&&CREQS!==null);const S=mySnap();if(!S)return [];
   let O=null;try{O=JSON.parse(localStorage.getItem(NK())||"null")}catch(e){}
-  if(!O){if(ready)try{localStorage.setItem(NK(),JSON.stringify(S))}catch(e){}return []}
+  if(!O){if(ready)try{localStorage.setItem(NK(),JSON.stringify(S))}catch(e){}return AN}
   const t=today(),out=[];
   Object.keys(Object.assign({},O,S)).sort((a,b)=>((S[a]||O[a])[0]).localeCompare((S[b]||O[b])[0])).forEach(k=>{const n=S[k],o=O[k];if(JSON.stringify(n)===JSON.stringify(o))return;if(o&&!n&&o[0]&&o[0]<t)return;
     const ty=k.split(":")[0],d=(n||o)[0],sh=v=>v==="24"?L2("24 duty","مناوبة 24"):L2("morning duty","دوام صباحي");
@@ -2073,11 +2092,11 @@ function myNotes(){
     else if(ty==="ex")out.push({tab:"exams",txt:n?L2(`Exam "${n[1]}" on ${nDay(n[0])}${o?" (new date)":""}`,`امتحان "${n[1]}" يوم ${nDay(n[0])}${o?" (موعد جديد)":""}`):L2(`Exam "${o[1]}" was cancelled`,`امتحان "${o[1]}" انلغى`)});
     else if((ty==="req"||ty==="sw")&&n){const [kind,st,frm]=n[1].split("|");out.push({tab:"reqs",txt:ty==="sw"?L2(`A duty swap with you on ${nDay(frm)} was approved`,`تبديل مناوبة معك يوم ${nDay(frm)} انقبل`):L2(`Your ${kind==="leave"?"leave":"swap"} request${frm?" for "+nDay(frm):""} was ${st==="ok"?"approved":"declined"}`,`${kind==="leave"?"طلب الإجازة":"طلب التبديل"} تبعك${frm?" ليوم "+nDay(frm):""} ${st==="ok"?"انقبل":"انرفض"}`)})}
     else if(ty==="cd"&&n&&!o)out.push({tab:"conduct",txt:n[1]==="award"?L2("You received a new award 🎉","انسجلت لك مكافأة جديدة 🎉"):L2("New record from the program committee","سجل جديد من لجنة البرنامج")})});
-  return out}
+  return AN.concat(out)}
 function drawBell(){const b=$("#bell");if(!b)return;const n=myNotes().length;b.querySelector(".bn").textContent=n>9?"9+":n;b.querySelector(".bn").style.display=n?"":"none"}
 function openBell(){const N=myNotes();
   openSheet(`<h3>${L2("Notifications","الإشعارات")}</h3>${N.length?`<div class="panel">${N.map((x,i)=>`<div class="kv" data-nt="${x.tab}" style="cursor:pointer"><span class="w">${esc(x.txt)}</span><span>›</span></div>`).join("")}</div>`:`<p class="note" data-notr>${L2("No new notifications.","ما في إشعارات جديدة.")}</p>`}<div class="row" style="margin-top:12px"><button class="btn" id="bclose" data-notr>${L2("Close","إغلاق")}</button></div>`);
-  if(MYRID){const S=mySnap();if(S)try{localStorage.setItem(NK(),JSON.stringify(S))}catch(e){}}
+  annMarkSeen();if(MYRID){const S=mySnap();if(S)try{localStorage.setItem(NK(),JSON.stringify(S))}catch(e){}}
   const fin=()=>{closeSheet();drawBell()};
   $("#bclose").onclick=fin;$$("[data-nt]").forEach(e=>e.onclick=()=>{closeSheet();go(e.dataset.nt)});drawBell()}
 function initBell(){const b=document.createElement("button");b.id="bell";b.type="button";b.setAttribute("aria-label","Notifications");b.setAttribute("data-notr","");b.innerHTML='🔔<span class="bn" style="display:none">0</span>';b.onclick=openBell;

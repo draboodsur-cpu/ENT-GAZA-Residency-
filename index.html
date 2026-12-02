@@ -564,7 +564,7 @@ function vHome(){
   const hr=new Date().getHours(),greet=hr<12?"Good morning":hr<18?"Good afternoon":"Good evening",ic=hr<6||hr>=18?"🌙":hr<12?"☀️":"🌤️";
   const day=Math.floor(Date.now()/864e5),line=HELLO_LINES[day%HELLO_LINES.length];
   today_=annBox()+today_;
-  return `<div class="hello"><div class="hi-g"><span>${ic}</span> <span>${greet}</span></div><div class="hi-n">${nm?`<span>Welcome</span><span>${LANG==="ar"?"،":","}</span> <span data-notr>${esc(nm)}</span>`:"<span>Welcome</span>"}</div><p class="hi-l">${line}</p><p class="hi-q">What would you like to do?</p></div>${today_}<div class="tiles">${tiles.join("")}</div>`+
+  return `<div class="hello"><div class="hi-g"><span>${ic}</span> <span>${greet}</span></div><div class="hi-n">${nm?`<span>Welcome</span><span>${LANG==="ar"?"،":","}</span> <span data-notr>${esc(nm)}</span>`:"<span>Welcome</span>"}</div>${myTitle()?`<div class="hi-g" style="margin-top:2px"><span>${esc(myTitle())}</span></div>`:""}<p class="hi-l">${line}</p><p class="hi-q">What would you like to do?</p></div>${today_}<div class="tiles">${tiles.join("")}</div>`+
     (VIEWER?`<p class="note noprint" style="margin-top:16px">${LIVE&&LIVE.user?"Signed in as "+esc(LIVE.user.email)+". ":""}<button class="btn sm" id="signout">Sign out</button></p>`:"");
 }
 
@@ -907,8 +907,8 @@ function dutySheet(d){const x=dutyOf(d),prev=dutyOf(addD(d,-1)).oc,next=dutyOf(a
   openSheet(`<h3>${fdw(d)}</h3><h3 style="margin-top:14px">Morning</h3>${col("dam",x.am,r=>{const m=rotAt(r,d);return m?esc(m.n):""})}
   <h3 style="margin-top:14px">24</h3>${col("doc",x.oc,r=>prev.includes(r.id)?'<span style="color:var(--warn)">on 24 the day before</span>':next.includes(r.id)?'<span style="color:var(--warn)">on 24 the day after</span>':"")}
   ${field("Specialist on 24 (optional)",inp("d_sp",x.sp,'placeholder="Dr. …" list="trdl"')+dlist("trdl",trainersList()))}
-  ${trainersList().length?`<h3 style="margin-top:14px">Trainers in the morning</h3><div class="panel attl" style="margin-top:6px">${trainersList().map(n=>`<label><input type="checkbox" data-dtam="${esc(n)}" ${x.tam.includes(n)?"checked":""}> ${esc(n)}</label>`).join("")}</div>
-  <h3 style="margin-top:14px">Trainers on 24</h3><div class="panel attl" style="margin-top:6px">${trainersList().map(n=>`<label><input type="checkbox" data-dtoc="${esc(n)}" ${x.toc.includes(n)?"checked":""}> ${esc(n)}</label>`).join("")}</div>`:""}
+  ${trainersList().length?`<h3 style="margin-top:14px">Trainers in the morning</h3><div class="panel attl" style="margin-top:6px">${trainersList().map(n=>`<label><input type="checkbox" data-dtam="${esc(n)}" ${x.tam.includes(n)?"checked":""}> ${esc(trWithTtl(n))}</label>`).join("")}</div>
+  <h3 style="margin-top:14px">Trainers on 24</h3><div class="panel attl" style="margin-top:6px">${trainersList().map(n=>`<label><input type="checkbox" data-dtoc="${esc(n)}" ${x.toc.includes(n)?"checked":""}> ${esc(trWithTtl(n))}</label>`).join("")}</div>`:""}
   <div class="row" style="margin-top:12px"><button class="btn p" id="d_save">Save</button><button class="btn" id="d_clr">Clear day</button><button class="btn" id="d_cancel">Cancel</button></div>`);
   const D=DU();
   $("#d_cancel").onclick=closeSheet;
@@ -940,8 +940,13 @@ let MYHASH=null,MINEPICK=null,MMO=null;const HASHES={};
 async function emailHash(e){const b=await crypto.subtle.digest("SHA-256",enc.encode(String(e||"").trim().toLowerCase()));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 function WHO(){if(!ST.who||typeof ST.who!=="object")ST.who={};return ST.who}
 const trainersList=()=>Array.isArray(ST.trainers)?ST.trainers:[];
+/* job title per trainer, e.g. Head of Department (his ask 2026-12-02) */
+const TTL=()=>(ST.ttl&&typeof ST.ttl==="object")?ST.ttl:{};
+const trTtl=n=>TTL()[n]||"";
+const trWithTtl=n=>trTtl(n)?n+" – "+trTtl(n):n;
+function myTitle(){const k=MYTR||(MYHASH&&(WHO()[MYHASH]||"").startsWith("t:")?(WHO()[MYHASH]||"").slice(2):"");return k?trTtl(k):""}
 const personLabel=k=>{if(!k)return"";if(k.startsWith("r:")){const r=resById(k.slice(2));return r?r.name+" (R"+r.level+")":""}if(k.startsWith("t:"))return k.slice(2)+" (trainer)";return""};
-const personOptions=sel=>opt("","— not linked —",!sel)+sortedRes().map(r=>opt("r:"+r.id,r.name+" (R"+r.level+")","r:"+r.id===sel)).join("")+trainersList().map(t=>opt("t:"+t,t+" (trainer)","t:"+t===sel)).join("");
+const personOptions=sel=>opt("","— not linked —",!sel)+sortedRes().map(r=>opt("r:"+r.id,r.name+" (R"+r.level+")","r:"+r.id===sel)).join("")+trainersList().map(t=>opt("t:"+t,trWithTtl(t)+" (trainer)","t:"+t===sel)).join("");
 function myKey(){if(!VIEWER&&MINEPICK!=null)return MINEPICK;return MYHASH?WHO()[MYHASH]||"":""}
 function vMine(){
   if(!MMO)MMO=today().slice(0,7);const k=myKey(),t=today();
@@ -971,6 +976,7 @@ function bindMine(){const on=(sel,f)=>{const e=$(sel);if(e)e.onclick=f};
   on("#mprev",()=>{MMO=addMo(MMO,-1);rerender()});on("#mnext",()=>{MMO=addMo(MMO,1);rerender()});
   const mp=$("#mpick");if(mp)mp.onchange=()=>{MINEPICK=mp.value;rerender()};
   document.querySelectorAll("[data-who]").forEach(s=>s.onchange=async()=>{const h=await emailHash(s.dataset.who);if(s.value)WHO()[h]=s.value;else delete WHO()[h];HASHES[s.dataset.who]=h;save();syncRes();toast("Saved")});
+  const tt=$("#ttlsave");if(tt)tt.onclick=()=>{const o={};$$(".trttl").forEach(i=>{const v=i.value.trim();if(v)o[i.dataset.t]=v});ST.ttl=o;save();toast("Saved");rerender()};
   const tr=$("#trsave");if(tr)tr.onclick=()=>{ST.trainers=$("#trlist").value.split("\n").map(x=>x.trim()).filter(Boolean);save();toast("Saved");rerender()};
 }
 function ensureHashes(emails){const miss=emails.filter(e=>!(e in HASHES));if(!miss.length)return;Promise.all(miss.map(async e=>{HASHES[e]=await emailHash(e)})).then(()=>{syncRes();if(TAB==="settings")liveRender()})}
@@ -1543,7 +1549,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 const FBV="10.12.2",FB="https://www.gstatic.com/firebasejs/"+FBV+"/";
 let LIVE=null; // {auth,db,fs,user,role,unsub:[]}
 let CFG=null,pendingRender=false,writeT=null,lastWrite=0;
-const PUBLIC_KEYS=["v","name","residents","lectures","exams","defTime","duty","who","trainers","procs","conductCm","theatre","road","ann"];
+const PUBLIC_KEYS=["v","name","residents","lectures","exams","defTime","duty","who","trainers","procs","conductCm","theatre","road","ann","ttl"];
 const PRIVATE_KEYS=["scores","att","rotTypes","rot","rp","graduates","frame","lecTypes","examTypes","yearStart","logbook","evals"];
 function pick(o,keys){const r={};keys.forEach(k=>{if(o[k]!==undefined)r[k]=o[k]});return r}
 function isEditing(){const a=document.activeElement;return $("#scrim").classList.contains("open")||(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))}
@@ -1632,6 +1638,7 @@ function accessPanel(){
     <div class="row" style="margin-top:8px"><input id="newa" type="email" dir="ltr" placeholder="email@example.com" style="flex:1;min-width:200px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)"><button class="btn" id="adda">Add co-editor</button></div>
     <p class="note">Send them the app link. They create an account with the same email and confirm it. Choose the name next to each email so they see their own duties and lectures under My schedule.</p>
     <h3>Trainers</h3><p class="note">One name per line, written the same way as in the duty roster's specialist box.</p><textarea class="f2" id="trlist" rows="5">${esc(trainersList().join("\n"))}</textarea><div class="row" style="margin-top:6px"><button class="btn" id="trsave">Save trainers</button></div>
+    <h3>Titles</h3><p class="note">Optional job title shown next to the trainer's name, e.g. Head of Department.</p>${trainersList().map(t=>`<div class="row" style="margin-bottom:6px;align-items:center"><span style="flex:1" data-notr>${esc(t)}</span><input class="f2 trttl" data-t="${esc(t)}" value="${esc(trTtl(t))}" style="flex:1" placeholder="—"></div>`).join("")}<div class="row" style="margin-top:6px"><button class="btn" id="ttlsave">Save titles</button></div>
     <h3>Awards and penalties committee</h3><p class="note">These consultants can open the Conduct tab and record awards and penalties. Link each one's email to their name above.</p><div class="panel attl">${trainersList().map(t=>`<label><input type="checkbox" data-cm="${esc(t)}" ${cmList().includes(t)?"checked":""}> ${esc(t)}</label>`).join("")||'<p class="note">Add trainers first.</p>'}</div><div class="row" style="margin-top:6px"><button class="btn" id="cmsave">Save committee</button></div>
     <div class="row" style="margin-top:10px">${ST.pinHash?'<button class="btn" id="pinset">Change PIN</button><button class="btn d" id="pinoff">Remove PIN</button>':'<button class="btn" id="pinset">Lock this device with a PIN</button>'}<button class="btn" id="signout2">Sign out</button></div></div>`}
   return `<h2>Live sync and access</h2><div class="panel noprint">
@@ -1739,7 +1746,7 @@ async function start(){
    assessment domains, curriculum and framework text stay in English. */
 let LANG="en";try{LANG=localStorage.getItem("ent-lang")==="ar"?"ar":"en"}catch(e){}
 const AR={
-"My schedule":"جدولي","This week":"هذا الأسبوع","Lectures":"المحاضرات","Exams":"الامتحانات","Theatre":"العمليات","Duty roster":"جدول المناوبات","Requests":"الطلبات","Rotations":"الروتيشن","Residents":"المقيمون","Reports":"التقارير","Logbook":"سجل الحالات","Assessments":"التقييمات","Conduct":"المكافآت والعقوبات","Operative levels":"مستويات العمليات","Framework":"الإطار التدريبي","Announcements":"الإعلانات","+ New announcement":"+ إعلان جديد","New announcement":"إعلان جديد","Send to everyone":"ابعت للكل","Announcement sent":"انبعت الإعلان","Delete this announcement?":"تحذف هالإعلان؟","No announcements yet. What you write here shows on everyone's Home screen and bell.":"ما في إعلانات لسا. اللي بتكتبه هون بيطلع لكل الناس عالرئيسية وبالجرس.","Everyone in the program sees it on Home and in the bell. Residents with an email also get it in their next update email.":"كل اللي بالبرنامج بيشوفوه عالرئيسية وبالجرس، والمقيمين اللي إلهم إيميل بيوصلهم كمان بإيميل التحديثات الجاي.","Theatre roles":"الأدوار بالعمليات","Roles":"الأدوار","Shown next to the resident's name on the theatre lists.":"بتظهر جنب اسم المقيم بليستات العمليات.","ICD codes":"أكواد ICD","No match.":"ما في نتائج.","Most common ENT procedures (ICD-9-CM) with their usual diagnoses (ICD-10).":"أشهر عمليات الأنف والأذن والحنجرة (ICD-9-CM) مع التشخيصات المعتادة إلها (ICD-10).","Settings":"الإعدادات",
+"My schedule":"جدولي","This week":"هذا الأسبوع","Lectures":"المحاضرات","Exams":"الامتحانات","Theatre":"العمليات","Duty roster":"جدول المناوبات","Requests":"الطلبات","Rotations":"الروتيشن","Residents":"المقيمون","Reports":"التقارير","Logbook":"سجل الحالات","Assessments":"التقييمات","Conduct":"المكافآت والعقوبات","Operative levels":"مستويات العمليات","Framework":"الإطار التدريبي","Head of Department":"رئيس القسم","Titles":"الألقاب","Save titles":"احفظ الألقاب","Optional job title shown next to the trainer's name, e.g. Head of Department.":"لقب اختياري بيظهر جنب اسم المدرب، مثلاً رئيس القسم.","Announcements":"الإعلانات","+ New announcement":"+ إعلان جديد","New announcement":"إعلان جديد","Send to everyone":"ابعت للكل","Announcement sent":"انبعت الإعلان","Delete this announcement?":"تحذف هالإعلان؟","No announcements yet. What you write here shows on everyone's Home screen and bell.":"ما في إعلانات لسا. اللي بتكتبه هون بيطلع لكل الناس عالرئيسية وبالجرس.","Everyone in the program sees it on Home and in the bell. Residents with an email also get it in their next update email.":"كل اللي بالبرنامج بيشوفوه عالرئيسية وبالجرس، والمقيمين اللي إلهم إيميل بيوصلهم كمان بإيميل التحديثات الجاي.","Theatre roles":"الأدوار بالعمليات","Roles":"الأدوار","Shown next to the resident's name on the theatre lists.":"بتظهر جنب اسم المقيم بليستات العمليات.","ICD codes":"أكواد ICD","No match.":"ما في نتائج.","Most common ENT procedures (ICD-9-CM) with their usual diagnoses (ICD-10).":"أشهر عمليات الأنف والأذن والحنجرة (ICD-9-CM) مع التشخيصات المعتادة إلها (ICD-10).","Settings":"الإعدادات",
 "ENT Residency Program":"برنامج إقامة الأنف والأذن والحنجرة","view only":"عرض فقط","Language":"اللغة",
 "Save":"حفظ","Cancel":"إلغاء","Close":"إغلاق","Delete":"حذف","Remove":"إزالة","Add":"إضافة","Edit":"تعديل","Open":"فتح","Show":"عرض","Send":"إرسال","Done":"تم","Print":"طباعة","Now":"الآن","Excel":"Excel",
 "+ Add":"+ إضافة","+ Add case":"+ إضافة حالة","+ Add day":"+ إضافة يوم","+ Add exam":"+ إضافة امتحان","+ Add lecture":"+ إضافة محاضرة","+ Add procedure":"+ إضافة عملية","+ Add section":"+ إضافة قسم","+ Assign a rotation":"+ تعيين روتيشن","+ Award":"+ مكافأة","+ Penalty":"+ عقوبة","+ Leave":"+ إجازة","+ Duty swap":"+ تبديل مناوبة","+ Mini-CEX":"+ Mini-CEX","+ DOPS":"+ DOPS","+ Add resident":"+ إضافة مقيم","+ Resident":"+ مقيم",

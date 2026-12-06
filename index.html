@@ -83,15 +83,7 @@ table.mx td.tg{width:58px;text-align:right;color:var(--muted);font-size:.85rem;p
 table.mx tr.grp td{padding:14px 0 2px;font-weight:700;font-size:.92rem}
 table.mx .dim{opacity:.28}
 .L1{background:var(--l1);color:var(--l1t)}.L2{background:var(--l2);color:var(--l2t)}.L3{background:var(--l3);color:var(--l3t)}.L4{background:var(--l4);color:var(--l4t)}.L5{background:var(--l5);color:var(--l5t)}
-/* printable PMC logbook */
-#pbook{display:none}html:has(body.pb),body.pb{background:#fff!important}body.pb>*:not(#pbook){display:none!important}#pbook .pg{padding-top:1px}body.pb #pbook{display:block;background:#fff;color:#000;padding:12px;font-family:Arial,Helvetica,sans-serif}
-#pbook .pbbar{position:sticky;top:0;background:#fff;padding:8px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #ccc;margin-bottom:12px;z-index:2}
-#pbook .pg{max-width:780px;margin:0 auto 24px;background:#fff;color:#000}#pbook h1{font-size:22pt;text-align:center;margin:30px 0 8px}#pbook h2{text-align:center;font-size:16pt;margin:0 0 30px}#pbook h3{font-size:13pt;margin:0 0 6px;color:#000}
-#pbook .pbc{text-align:center;font-weight:700;margin-top:40px}#pbook .pbsmall{font-size:8pt;color:#555;text-align:center;margin-top:30px}
-#pbook table.pb{width:100%;border-collapse:collapse;font-size:8pt;table-layout:auto}#pbook table.pb th,#pbook table.pb td{border:1px solid #000;padding:1px 4px;height:12px;line-height:1.15;color:#000;text-align:left;vertical-align:top}#pbook table.pb th{background:#eee}
-#pbook table.pb td.ck{text-align:center;width:22px}#pbook table.kvt{max-width:520px;margin:10px auto;font-size:12pt}#pbook table.kvt th{width:190px}#pbook table.kvt td{height:26px}#pbook table.rot{table-layout:fixed}#pbook table.rot td,#pbook table.rot th{font-size:7pt;text-align:center;height:34px;word-break:break-word}
-#pbook .pbmin{font-size:9pt;font-weight:700;margin:4px 0 0}#pbook .cm{margin-top:30px;text-align:right}#pbook table.sign{margin-top:20px}
-@media print{@page{size:A4;margin:12mm}body.pb #pbook{padding:0}#pbook .pg{page-break-after:always;margin:0;max-width:none}#pbook .pg:last-child{page-break-after:auto}#pbook table.pb tr{break-inside:avoid}#pbook thead{display:table-header-group}}
+
 /* rotations */
 .rgrid{overflow-x:auto}
 table.rt{border-collapse:separate;border-spacing:2px;font-size:.78rem;min-width:760px;width:100%;table-layout:fixed}
@@ -1294,46 +1286,62 @@ function lbCount(rid){const c={};LBS.forEach(s=>c[s.k]={S:0,A:0});lbCases(rid).f
 function lbPanel(rid){const c=lbCount(rid);const cell=(v,m)=>m?`<span class="${v>=m?"pass":""}">${v}/${m}</span>`:(v||"");
   return `<h3>Palestinian Board logbook</h3><div class="panel" style="overflow-x:auto"><table class="mx log"><thead><tr><th>Logbook section</th><th style="text-align:right">S (surgeon)</th><th style="text-align:right">A (assistant)</th></tr></thead><tbody>${LBS.map(s=>`<tr><td class="p">${esc(s.t)}</td><td class="n">${cell(c[s.k].S,s.S)}</td><td class="n">${cell(c[s.k].A,s.A)}</td></tr>`).join("")}</tbody></table>
   <p class="note" style="margin:8px 0 0">Approved cases fill the official logbook by themselves: assisted cases go under A, cases done under supervision or independently go under S. Observed cases are not counted. The numbers after the slash are the minimums of the Palestinian Medical Council.</p>
-  <div class="row noprint" style="margin-top:8px"><button class="btn p" data-pbook="${rid}">Print logbook</button></div></div>`}
+  <div class="row noprint" style="margin-top:8px"><button class="btn p" data-pbook="${rid}">Download logbook (Word)</button></div></div>`}
 const lbD=s=>{if(!s)return"";const [y,m,d]=s.split("-");return d+"/"+m+"/"+y};
-function printBook(rid){const r=resById(rid);if(!r)return;let d=null;try{d=roadData(rid)}catch(e){}
-  const bs=d&&d.boardStart||"",end=bs?addD(addM(bs,60),-1):"";const L=lbCases(rid);const E=s=>esc(s==null?"":String(s));
-  const tbl=(head,rows,min)=>`<table class="pb"><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>${min?`<p class="pbmin">${min}</p>`:""}`;
-  const pad=(rows,n,cols)=>{for(let i=rows.length;i<n;i++)rows.push(`<tr><td>${i+1}</td>${"<td></td>".repeat(cols-1)}</tr>`);return rows};
-  let h=`<div class="pbbar noprint"><button class="btn p" id="pb_print">Print / Save as PDF</button><button class="btn" id="pb_close">Close</button><span class="note">You can type in the empty boxes on the cover before printing.</span></div>`;
-  h+=`<section class="pg cover"><p class="pbc">State of Palestine<br>Palestinian Medical Council</p><h1>Otorhinolaryngology<br>Head and Neck Surgery</h1><h2>Resident Logbook</h2>
-  <table class="pb kvt"><tr><th>Name</th><td contenteditable="true">${E(r.name)}</td></tr><tr><th>Training center</th><td contenteditable="true">${E(ST.center||"")}</td></tr><tr><th>Starting date</th><td contenteditable="true">${lbD(bs)}</td></tr><tr><th>Expected ending date</th><td contenteditable="true">${lbD(end)}</td></tr><tr><th>Current year</th><td>R${r.level}</td></tr></table>
-  <p class="pbsmall">Printed ${lbD(today())} from ${E(ST.name)}.</p></section>`;
-  /* rotation plan */
-  const MO=["Oct","Nov","Dec","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep"];let y0=bs?+bs.slice(0,4)-(+bs.slice(5,7)<10?1:0):0;const B=d&&d.blocks||[];
-  let rot=[];for(let y=1;y<=5;y++){const ay=y0+y-1;rot.push(`<tr><th>R${y}${y0?`<br><small>${ay}/${String(ay+1).slice(2)}</small>`:""}</th>${MO.map((m,i)=>{if(!y0)return"<td></td>";const mm=(i+9)%12+1,yy=i<3?ay:ay+1;const mid=`${yy}-${String(mm).padStart(2,"0")}-15`;const b=B.find(x=>x.from<=mid&&mid<=x.to);return `<td>${b?E(b.n):(mid>=bs&&(!end||mid<=end)?"ENT":"")}</td>`}).join("")}<td></td></tr>`)}
-  h+=`<section class="pg"><h3>Rotational plan</h3><table class="pb rot"><thead><tr><th></th>${MO.map(m=>`<th>${m}</th>`).join("")}<th>Supervisor</th></tr></thead><tbody>${rot.join("")}</tbody></table></section>`;
-  /* procedure sections */
-  const tot={};LBS.forEach((s,i)=>{const X=L.filter(x=>lbOf(x)===s.k);let S=0,A=0;
-    const rows=X.map((x,j)=>{const isS=+x.role>=3,n=+x.n||1;if(isS)S+=n;else A+=n;return `<tr><td>${j+1}</td><td>${lbD(x.date)}</td><td>${E(x.pfile)}</td><td>${E(x.age)}</td><td>${E(x.dx)}</td><td>${E(procName(x))}${n>1?" ×"+n:""}</td><td class="ck">${isS?"✓":""}</td><td class="ck">${isS?"":"✓"}</td><td>${E(x.sup)}</td></tr>`});tot[s.k]={S,A};
-    pad(rows,s.rows,9);
-    h+=`<section class="pg"><h3>${i+1}. ${E(s.t)}</h3>${tbl(["No","Date","File #","Age","Diagnosis","Procedure","S","A","Trainer sign"],rows,(s.S||s.A?`At least: S ${s.S}, A ${s.A}. `:"")+`Done: S ${S}, A ${A}.`)}</section>`});
-  /* operative notes */
-  const ON=L.filter(x=>x.opn);
-  h+=`<section class="pg"><h3>Notes of operations</h3>${tbl(["No","Date","File #","Topic","Procedure","Trainer"],pad(ON.map((x,j)=>`<tr><td>${j+1}</td><td>${lbD(x.date)}</td><td>${E(x.pfile)}</td><td>${E(x.dx)}</td><td>${E(procName(x))}</td><td>${E(x.sup)}</td></tr>`),50,6),`At least: detailed notes of 50 operations. Done: ${ON.length}.`)}</section>`;
-  /* academic activities from the lectures schedule */
-  const t=today(),LC=(ST.lectures||[]).filter(l=>l.presenter===rid&&l.date<=t&&l.status!=="cancelled").sort((a,b)=>a.date.localeCompare(b.date));const ty=k=>LC.filter(l=>l.type===k);
+/* Fills the official PMC logbook (logbook-template.docx, the council's own file) for one resident and downloads it as Word. */
+async function bookDocx(rid){const r=resById(rid);if(!r)return;toast("Preparing the logbook…");
+  try{
+  if(!window.JSZip)await new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  const z=await JSZip.loadAsync(await (await fetch("logbook-template.docx")).arrayBuffer());
+  const doc=new DOMParser().parseFromString(await z.file("word/document.xml").async("string"),"application/xml");
+  const W="http://schemas.openxmlformats.org/wordprocessingml/2006/main",ch=(e,n)=>[...e.children].filter(x=>x.localName===n),txt=e=>[...e.getElementsByTagNameNS(W,"t")].map(t=>t.textContent).join("").trim();
+  const mk=(n,a)=>{const e=doc.createElementNS(W,"w:"+n);Object.entries(a||{}).forEach(([k,v])=>e.setAttributeNS(W,"w:"+k,v));return e};
+  const run=(text,pt,rPr)=>{const R=mk("r"),P=rPr?rPr.cloneNode(true):mk("rPr");if(!rPr){P.appendChild(mk("b",{val:"0"}));P.appendChild(mk("bCs",{val:"0"}))}
+    if(pt){[...P.children].filter(x=>x.localName==="sz"||x.localName==="szCs").forEach(x=>x.remove());P.appendChild(mk("sz",{val:String(pt*2)}));P.appendChild(mk("szCs",{val:String(pt*2)}))}
+    R.appendChild(P);const T=mk("t");T.setAttributeNS("http://www.w3.org/XML/1998/namespace","xml:space","preserve");T.textContent=text;R.appendChild(T);return R};
+  /* writes text into a table cell on one line, shrinking the size so the row height and the page count stay the same */
+  const put=(tc,v,max,wrap)=>{v=String(v==null?"":v).replace(/\s+/g," ").trim();if(!tc||!v)return;const p=ch(tc,"p")[0];if(!p)return;
+    const tw=+((tc.getElementsByTagNameNS(W,"tcW")[0]||{getAttributeNS:()=>0}).getAttributeNS(W,"w")||0)||900;const room=tw/20-12;let pt=max||9;
+    if(!wrap)while(pt>6&&v.length*pt*0.5>room)pt-=0.5;if(!wrap&&v.length*pt*0.5>room)v=v.slice(0,Math.max(3,Math.floor(room/(pt*0.5))-1))+"…";
+    ch(p,"r").filter(x=>!txt(x)).forEach(x=>x.remove());p.appendChild(run(v,pt))};
+  const body=doc.getElementsByTagNameNS(W,"body")[0],T=ch(body,"tbl");
+  const rowsOf=t=>ch(t,"tr").filter(tr=>/^\d+$/.test(txt(ch(tr,"tc")[0]||tr)));
+  const SECK=[[/adenoid/i,"adeno"],[/tonsil/i,"tons"],[/myringotomy/i,"myr"],[/septo/i,"sept"],[/fess|endoscopic/i,"fess"],[/tympano/i,"tymp"],[/mastoid/i,"mast"],[/microlaryng/i,"mls"],[/o\w*phago/i,"oes"],[/tracheo/i,"trach"],[/nasal bone/i,"nfx"],[/bronch/i,"bron"],[/neck/i,"neck"],[/minor/i,"minor"],[/audiology/i,"aud"],[/other surg/i,"other"]];
+  const slots={},extra=[],trn=n=>{n=String(n||"").replace(/^dr\.?\s*/i,"").trim().split(/\s+/);return n[0]?"Dr. "+n[n.length-1]:""};let actSeen=0;
+  T.forEach(t=>{const tr=ch(t,"tr"),h0=txt(tr[0]||t),h1=txt(tr[1]||t);let k="";
+    if(/October/.test(h0))k="rot";else if(/Diagnosis/.test(h1)&&/Procedure/.test(h1)){const m=SECK.find(([rx])=>rx.test(h0));k=m?m[1]:""}
+    else if(/Notes of operations/i.test(h0))k="opn";else if(/Patient Information/i.test(h0))k="cases";else if(/Departments/.test(h0))k="grand";else if(/Title of paper/i.test(h0))k="jc";
+    else if(/Significant Cases/i.test(h0))k="mm";else if(/Activity/.test(h0))k=actSeen++?"othersci":"interdep";else if(/Duration/.test(h0))k="courses";else if(/Title/.test(h0)&&/Place/.test(h0))k="conf";
+    if(!k)return;if(k==="rot"){slots.rot=t;return}(slots[k]=slots[k]||[]).push(...rowsOf(t))});
+  const fill=(k,list,cols)=>{const R=slots[k]||[];list.forEach((x,i)=>{if(i>=R.length){extra.push(k);return}const C=ch(R[i],"tc");cols(x,i).forEach((v,j)=>{if(v!=null&&v!=="")put(C[j+1],v)})})};
+  /* cover */
+  let d=null;try{d=roadData(rid)}catch(e){}const bs=d&&d.boardStart||"",end=bs?addD(addM(bs,60),-1):"";
+  [...doc.getElementsByTagNameNS(W,"t")].forEach(t=>{const m=t.textContent.match(/^(\s*(Name|Training center|Starting date|Expected ending date)\s*:\s*)_+\s*$/);if(!m)return;
+    const v={"Name":r.name,"Training center":ST.center||"","Starting date":lbD(bs),"Expected ending date":lbD(end)}[m[2]];if(!v)return;
+    t.textContent=m[1].replace(/:\s*$/,": ");t.setAttributeNS("http://www.w3.org/XML/1998/namespace","xml:space","preserve");const R=t.parentNode;const n=run(v,0,ch(R,"rPr")[0]);const u=ch(n,"rPr")[0];u.appendChild(mk("u",{val:"single"}));R.parentNode.insertBefore(n,R.nextSibling)});
+  /* rotation plan: R1..R5 rows, October..September */
+  if(slots.rot&&bs){const y0=+bs.slice(0,4)-(+bs.slice(5,7)<10?1:0),B=d&&d.blocks||[];
+    ch(slots.rot,"tr").forEach(tr=>{const C=ch(tr,"tc"),m=txt(C[0]||tr).match(/^R\s*([1-5])$/);if(!m)return;const ay=y0+ +m[1]-1;
+      for(let i=0;i<12;i++){const mm=(i+9)%12+1,yy=i<3?ay:ay+1,mid=`${yy}-${String(mm).padStart(2,"0")}-15`;const b=B.find(x=>x.from<=mid&&mid<=x.to);const v=b?b.n:(mid>=bs&&mid<=end?"ENT":"");if(v)put(C[i+1],v,7,true)}})}
+  /* procedures */
+  const L=lbCases(rid),num={};
+  LBS.forEach(s=>{const X=L.filter(x=>lbOf(x)===s.k);X.forEach((x,i)=>num[x.id]=i+1);
+    fill(s.k,X,x=>{const S=+x.role>=3,n=+x.n||1;return [lbD(x.date),x.pfile,x.age,x.dx,procName(x)+(n>1?" ×"+n:""),S?"√":"",S?"":"√",trn(x.sup)]})});
+  /* operation notes: rows 1-13 already name a topic (one per logbook section), the free rows take the rest */
+  {const ON=L.filter(x=>x.opn),used=new Set(),R=slots.opn||[],TK=["adeno","tons","myr","sept","fess","tymp","mast","mls","oes","trach","nfx","bron","neck"];let free=[];
+   R.forEach((tr,i)=>{const C=ch(tr,"tc");if(!txt(C[3]||tr)){free.push(C);return}const k=TK[i];const x=k&&ON.find(y=>!used.has(y.id)&&lbOf(y)===k);if(!x)return;used.add(x.id);[lbD(x.date),x.pfile,null,"#"+num[x.id],trn(x.sup)].forEach((v,j)=>{if(v)put(C[j+1],v)})});
+   ON.filter(y=>!used.has(y.id)).forEach((x,i)=>{const C=free[i];if(!C){extra.push("opn");return}[lbD(x.date),x.pfile,procName(x),"#"+num[x.id],trn(x.sup)].forEach((v,j)=>{if(v)put(C[j+1],v)})})}
+  const t=today(),LC=(ST.lectures||[]).filter(l=>l.presenter===rid&&l.date<=t&&l.status!=="cancelled").sort((a,b)=>a.date.localeCompare(b.date)),ty=k=>LC.filter(l=>l.type===k);
   const ttl=l=>l.title&&!/^(case presentation|journal club|morbidity and mortality( meeting)?)$/i.test(l.title.trim())?l.title:"";
-  h+=`<section class="pg"><h3>Case presentations</h3>${tbl(["#","Date","File #","Age","Sex","Diagnosis","Trainer"],pad(ty("Case presentation").map((l,j)=>`<tr><td>${j+1}</td><td>${lbD(l.date)}</td><td></td><td></td><td></td><td>${E(ttl(l))}</td><td></td></tr>`),60,7))}</section>`;
-  h+=`<section class="pg"><h3>Grand rounds</h3>${tbl(["#","Date","Departments","Significant cases","Trainer"],pad([],20,5))}</section>`;
-  h+=`<section class="pg"><h3>Journal clubs</h3>${tbl(["#","Date","Title of paper","Trainer"],pad(ty("Journal club").map((l,j)=>`<tr><td>${j+1}</td><td>${lbD(l.date)}</td><td>${E(ttl(l))}</td><td></td></tr>`),20,4))}</section>`;
-  h+=`<section class="pg"><h3>Morbidity and mortality meetings</h3>${tbl(["#","Date","Significant cases","Trainer"],pad(ty("Morbidity and mortality meeting").map((l,j)=>`<tr><td>${j+1}</td><td>${lbD(l.date)}</td><td>${E(ttl(l))}</td><td></td></tr>`),20,4))}</section>`;
-  h+=`<section class="pg"><h3>Interdepartmental activities</h3>${tbl(["#","Date","Department","Activity","Speaker","Trainer"],pad([],20,6))}</section>`;
-  const OT=LC.filter(l=>!["Case presentation","Journal club","Morbidity and mortality meeting"].includes(l.type));
-  h+=`<section class="pg"><h3>Other scientific activities</h3>${tbl(["#","Date","Department","Activity","Speaker","Trainer"],pad(OT.map((l,j)=>`<tr><td>${j+1}</td><td>${lbD(l.date)}</td><td>ENT</td><td>${E((l.type||"Lecture")+": "+(l.title||""))}</td><td>${E(r.name)}</td><td></td></tr>`),20,6))}</section>`;
-  h+=`<section class="pg"><h3>Conferences</h3>${tbl(["#","Date","Title","Place","Trainer"],pad([],20,5))}</section>`;
-  h+=`<section class="pg"><h3>Training courses and workshops</h3>${tbl(["#","Date","Title","Duration","Place","Trainer"],pad(["Temporal bone dissection","Head and neck courses (optional)","FESS"].map((c,j)=>`<tr><td>${j+1}</td><td></td><td>${c}</td><td></td><td></td><td></td></tr>`),20,6))}</section>`;
-  h+=`<section class="pg"><h3>Summary of procedures</h3>${tbl(["Section","S done","S minimum","A done","A minimum"],LBS.map(s=>`<tr><td>${E(s.t)}</td><td>${tot[s.k].S}</td><td>${s.S||"—"}</td><td>${tot[s.k].A}</td><td>${s.A||"—"}</td></tr>`))}
-  <table class="pb kvt sign"><tr><th>Program director</th><td></td></tr><tr><th>Signature and date</th><td></td></tr></table>
-  <div dir="rtl" class="cm"><h3>اللجنة العلمية لاختصاص الأنف والأذن والحنجرة</h3><p>د. عيسى مسلم (رئيس اللجنة)<br>د. محمد مراد<br>د. هيثم العجلة<br>د. إبراهيم العقاد<br>د. ناهض المصري</p></div></section>`;
-  let el=$("#pbook");if(!el){el=document.createElement("div");el.id="pbook";el.setAttribute("data-notr","");document.body.appendChild(el)}
-  el.innerHTML=h;document.body.classList.add("pb");window.scrollTo(0,0);
-  $("#pb_print").onclick=()=>window.print();$("#pb_close").onclick=()=>{document.body.classList.remove("pb");el.innerHTML=""};
+  fill("cases",ty("Case presentation"),l=>[lbD(l.date),"","","",ttl(l)]);
+  fill("jc",ty("Journal club"),l=>[lbD(l.date),ttl(l)]);
+  fill("mm",ty("Morbidity and mortality meeting"),l=>[lbD(l.date),ttl(l)]);
+  fill("othersci",LC.filter(l=>!["Case presentation","Journal club","Morbidity and mortality meeting"].includes(l.type)),l=>[lbD(l.date),"ENT",(l.type||"Lecture")+": "+(l.title||""),r.name]);
+  z.file("word/document.xml",new XMLSerializer().serializeToString(doc));
+  const blob=await z.generateAsync({type:"blob",compression:"DEFLATE",mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+  download(blob,"Logbook - "+r.name+".docx");
+  toast(extra.length?"Downloaded. Some sections have more cases than the logbook has rows: "+[...new Set(extra)].join(", "):"Logbook downloaded");
+  }catch(e){console.warn(e);toast("Could not prepare the logbook. Check the internet and try again.")}
 }
 function procOptions(sel){const P=ST.procs||[];return [...new Set(P.map(p=>p.group))].map(g=>`<optgroup label="${esc(g)}">${P.filter(p=>p.group===g).map(p=>opt(p.id,p.name,p.id===sel)).join("")}</optgroup>`).join("")+opt("","Other (type below)",!sel)}
 function logSheet(id){const x=id?LOGB().find(e=>e.id===id):{rid:LOGR,date:today(),proc:"",procText:"",role:2,n:1,sup:"",notes:"",pin:"",pfile:"",age:"",dx:"",opn:false};if(!x)return;const oldOk=!!id&&x.status==="ok"&&!hasPid(x);
@@ -1479,7 +1487,7 @@ function icsFor(k,m){const isRes=k.startsWith("r:"),id=k.slice(2),t=today();cons
 const icsEsc=s=>String(s||"").replace(/\\/g,"\\\\").replace(/\n/g,"\\n").replace(/([,;])/g,"\\$1");
 function bindPhase1(){const on=(sel,f)=>{const e=$(sel);if(e)e.onclick=f};const ch=(sel,f)=>{const e=$(sel);if(e)e.onchange=f};
   ch("#logr",()=>{LOGR=$("#logr").value;rerender()});ch("#logp",()=>{LOGP=$("#logp").value;rerender()});
-  on("#addlog",()=>logSheet(null));$$("[data-pbook]").forEach(b=>b.onclick=()=>printBook(b.dataset.pbook));on("#logcsv",logCsv);$$("[data-edlog]").forEach(b=>b.onclick=()=>logSheet(b.dataset.edlog));
+  on("#addlog",()=>logSheet(null));$$("[data-pbook]").forEach(b=>b.onclick=()=>bookDocx(b.dataset.pbook));on("#logcsv",logCsv);$$("[data-edlog]").forEach(b=>b.onclick=()=>logSheet(b.dataset.edlog));
   ch("#evr",()=>{EVR=$("#evr").value;rerender()});ch("#evp",()=>{EVP=$("#evp").value;rerender()});
   on("#addev",()=>evalSheet(null,"Mini-CEX"));on("#addev2",()=>evalSheet(null,"DOPS"));on("#evcsv",evCsv);$$("[data-ev]").forEach(b=>b.onclick=()=>evalSheet(b.dataset.ev));
   on("#drules",rulesSheet);
@@ -1824,7 +1832,7 @@ async function start(){
 let LANG="en";try{LANG=localStorage.getItem("ent-lang")==="ar"?"ar":"en"}catch(e){}
 const AR={
 "Palestinian Board logbook":"لوق بوك البورد الفلسطيني",
-"Print logbook":"طباعة اللوق بوك",
+"Download logbook (Word)":"تنزيل اللوق بوك (Word)",
 "Patient age":"عمر المريض",
 "Diagnosis":"التشخيص",
 "Write the diagnosis":"اكتب التشخيص",

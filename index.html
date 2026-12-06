@@ -11,10 +11,10 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#F2F4F6;--surface:#FFFFFF;--ink:#1C2536;--muted:#5C6676;--line:#D8DDE4;--brand:#24324A;--on-brand:#fff;--act:#3B5BDB;--act-soft:#E6EBFB;
---l1:#E9EEF3;--l1t:#5C6676;--l2:#CFE5DA;--l2t:#245A44;--l3:#6DB493;--l3t:#0F2E22;--l4:#1F6B4E;--l4t:#FFFFFF;
+--l1:#E9EEF3;--l1t:#5C6676;--l2:#CFE5DA;--l2t:#245A44;--l3:#6DB493;--l3t:#0F2E22;--l4:#1F6B4E;--l4t:#FFFFFF;--l5:#0B3D2C;--l5t:#FFFFFF;
 --ent:#DCE6F7;--sub:#D6EEE3;--ext:#F6E5CF;--res:#EADFF5;--chief:#F3D6D6;--warn:#B45309;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#10151D;--surface:#171E29;--ink:#E3E8EF;--muted:#98A2B1;--line:#2A3444;--brand:#9DB3E0;--on-brand:#0E1626;--act:#8EA6F2;--act-soft:#1E2A47;
---l1:#212A37;--l1t:#98A2B1;--l2:#1E3B30;--l2t:#A9D9C1;--l3:#2F7A5A;--l3t:#E8FFF4;--l4:#62C79A;--l4t:#0B2219;
+--l1:#212A37;--l1t:#98A2B1;--l2:#1E3B30;--l2t:#A9D9C1;--l3:#2F7A5A;--l3t:#E8FFF4;--l4:#62C79A;--l4t:#0B2219;--l5:#A8EBCB;--l5t:#0B2219;
 --ent:#22304A;--sub:#1E3A30;--ext:#3D3020;--res:#33284A;--chief:#43262A;--warn:#F0A44B;color-scheme:dark}}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
@@ -82,7 +82,16 @@ table.mx td.c i{display:flex;height:30px;margin:0 2px;border-radius:5px;align-it
 table.mx td.tg{width:58px;text-align:right;color:var(--muted);font-size:.85rem;padding-right:4px}
 table.mx tr.grp td{padding:14px 0 2px;font-weight:700;font-size:.92rem}
 table.mx .dim{opacity:.28}
-.L1{background:var(--l1);color:var(--l1t)}.L2{background:var(--l2);color:var(--l2t)}.L3{background:var(--l3);color:var(--l3t)}.L4{background:var(--l4);color:var(--l4t)}
+.L1{background:var(--l1);color:var(--l1t)}.L2{background:var(--l2);color:var(--l2t)}.L3{background:var(--l3);color:var(--l3t)}.L4{background:var(--l4);color:var(--l4t)}.L5{background:var(--l5);color:var(--l5t)}
+/* printable PMC logbook */
+#pbook{display:none}html:has(body.pb),body.pb{background:#fff!important}body.pb>*:not(#pbook){display:none!important}#pbook .pg{padding-top:1px}body.pb #pbook{display:block;background:#fff;color:#000;padding:12px;font-family:Arial,Helvetica,sans-serif}
+#pbook .pbbar{position:sticky;top:0;background:#fff;padding:8px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #ccc;margin-bottom:12px;z-index:2}
+#pbook .pg{max-width:780px;margin:0 auto 24px;background:#fff;color:#000}#pbook h1{font-size:22pt;text-align:center;margin:30px 0 8px}#pbook h2{text-align:center;font-size:16pt;margin:0 0 30px}#pbook h3{font-size:13pt;margin:0 0 6px;color:#000}
+#pbook .pbc{text-align:center;font-weight:700;margin-top:40px}#pbook .pbsmall{font-size:8pt;color:#555;text-align:center;margin-top:30px}
+#pbook table.pb{width:100%;border-collapse:collapse;font-size:8pt;table-layout:auto}#pbook table.pb th,#pbook table.pb td{border:1px solid #000;padding:1px 4px;height:12px;line-height:1.15;color:#000;text-align:left;vertical-align:top}#pbook table.pb th{background:#eee}
+#pbook table.pb td.ck{text-align:center;width:22px}#pbook table.kvt{max-width:520px;margin:10px auto;font-size:12pt}#pbook table.kvt th{width:190px}#pbook table.kvt td{height:26px}#pbook table.rot{table-layout:fixed}#pbook table.rot td,#pbook table.rot th{font-size:7pt;text-align:center;height:34px;word-break:break-word}
+#pbook .pbmin{font-size:9pt;font-weight:700;margin:4px 0 0}#pbook .cm{margin-top:30px;text-align:right}#pbook table.sign{margin-top:20px}
+@media print{@page{size:A4;margin:12mm}body.pb #pbook{padding:0}#pbook .pg{page-break-after:always;margin:0;max-width:none}#pbook .pg:last-child{page-break-after:auto}#pbook table.pb tr{break-inside:avoid}#pbook thead{display:table-header-group}}
 /* rotations */
 .rgrid{overflow-x:auto}
 table.rt{border-collapse:separate;border-spacing:2px;font-size:.78rem;min-width:760px;width:100%;table-layout:fixed}
@@ -254,58 +263,62 @@ const ROTATIONS={
 
 /* levels: 1 observe, 2 assist, 3 perform supervised, 4 independent. target = indicative minimum performed (S or I) by graduation */
 const PROCEDURES=[
- ["Emergency and general",[
-  ["Microsuction and aural toilet",[3,4,4,4,4],50],
-  ["Removal of foreign body: ear and nose",[3,4,4,4,4],20],
-  ["Nasal cautery and packing",[4,4,4,4,4],30],
-  ["Drainage of peritonsillar abscess",[3,4,4,4,4],15],
-  ["Incision and drainage of neck abscess",[2,3,4,4,4],10],
-  ["Elective tracheostomy",[2,3,3,4,4],20],
-  ["Emergency surgical airway",[1,2,3,3,4],null]]],
- ["Paediatric and pharynx",[
-  ["Adenoidectomy",[2,3,4,4,4],80],
-  ["Tonsillectomy",[2,3,4,4,4],100],
-  ["Myringotomy and ventilation tubes",[3,4,4,4,4],80],
-  ["Tongue-tie release",[3,4,4,4,4],10],
-  ["Direct laryngoscopy and bronchoscopy",[1,2,3,3,4],20],
-  ["Rigid oesophagoscopy and foreign body removal",[1,2,3,4,4],15]]],
  ["Otology",[
-  ["Excision of preauricular sinus",[1,2,3,4,4],10],
-  ["Canalplasty and meatoplasty",[1,2,3,3,4],10],
-  ["Myringoplasty",[1,2,3,4,4],25],
-  ["Tympanoplasty",[1,2,2,3,4],20],
-  ["Cortical mastoidectomy",[1,2,3,4,4],15],
-  ["Mastoidectomy for cholesteatoma",[1,1,2,3,3],15],
-  ["Ossiculoplasty",[1,1,2,3,3],5],
-  ["Stapedotomy",[1,1,1,2,3],null],
-  ["Cochlear implantation",[1,1,1,2,2],null]]],
+  ["Myringotomy +/- grommet insertion",[0,3,4,5,5],"","myr"],
+  ["Myringoplasty",[0,2,3,4,5],"","tymp"],
+  ["Tympanoplasty",[0,2,3,4,5],"","tymp"],
+  ["Ossiculoplasty",[0,2,3,4,5],"","tymp"],
+  ["Cortical mastoidectomy",[0,2,3,4,5],5,"mast"],
+  ["Open cavity (modified radical) mastoidectomy",[0,2,3,4,4],"","mast"],
+  ["Aural polypectomy",[0,2,3,4,5],"","minor"],
+  ["Examination of the ear under the microscope",[0,4,5,5,5],"","minor"],
+  ["Microsuction and aural dressings",[0,4,5,5,5],"","minor"],
+  ["Drainage of auricular haematoma",[0,2,3,4,5],"","minor"],
+  ["Repositioning manoeuvres (BPPV)",[0,2,3,4,4],"","minor"],
+  ["Stapedectomy",[0,1,2,2,3],"","other"],
+  ["Pinnaplasty (bat ears)",[0,1,1,1,1],"","other"],
+  ["Bone anchored hearing aid (BAHA)",[0,1,1,1,1],"","other"],
+  ["Cochlear implant",[0,1,1,1,1],"","other"],
+  ["Surgery for vertigo",[0,1,1,1,1],"","other"]]],
  ["Rhinology",[
-  ["Inferior turbinate reduction",[3,4,4,4,4],40],
-  ["Reduction of nasal fracture",[3,4,4,4,4],20],
-  ["Septoplasty",[2,3,3,4,4],40],
-  ["Basic FESS: uncinectomy, middle meatal antrostomy",[1,2,3,4,4],30],
-  ["Comprehensive FESS",[1,1,2,3,4],20],
-  ["Sphenopalatine artery ligation",[1,1,2,3,4],5],
-  ["Endoscopic DCR",[1,1,2,3,3],5],
-  ["Septorhinoplasty",[1,1,1,2,3],5],
-  ["Endoscopic CSF leak repair",[1,1,1,2,2],null]]],
- ["Laryngology",[
-  ["Microlaryngoscopy and biopsy",[2,3,4,4,4],40],
-  ["Microlaryngeal excision of benign lesions",[1,2,3,3,4],20],
-  ["Injection laryngoplasty",[1,1,2,3,3],5],
-  ["Transoral laser surgery",[1,1,2,3,3],5]]],
- ["Head and neck",[
-  ["Panendoscopy for head and neck cancer",[1,2,3,4,4],20],
-  ["Excision biopsy of neck lymph node",[2,3,4,4,4],15],
-  ["Local skin flaps",[1,2,3,3,4],10],
-  ["Thyroglossal duct cyst (Sistrunk)",[1,2,2,3,4],5],
-  ["Branchial cyst excision",[1,2,2,3,4],5],
-  ["Submandibular gland excision",[1,2,2,3,4],8],
-  ["Hemithyroidectomy",[1,1,2,3,4],15],
-  ["Total thyroidectomy",[1,1,2,3,3],10],
-  ["Superficial parotidectomy",[1,1,2,3,3],8],
-  ["Selective neck dissection",[1,1,1,2,3],5],
-  ["Total laryngectomy",[1,1,1,2,2],null]]]
+  ["Septoplasty / submucous resection",[0,2,3,4,5],15,"sept"],
+  ["Turbinate surgery",[0,2,3,4,5],"","sept"],
+  ["Simple nasal polypectomy",[0,2,3,4,4],"","fess"],
+  ["Endoscopic sinus surgery (FESS)",[0,1,2,3,4],15,"fess"],
+  ["Inferior meatal antrostomy",[0,3,4,4,4],"","fess"],
+  ["Antral washout",[0,3,4,4,4],"","minor"],
+  ["Reduction of nasal fracture",[0,3,4,5,5],5,"nfx"],
+  ["Nasal cautery and packing (epistaxis)",[0,3,4,5,5],"","minor"],
+  ["Removal of foreign body from the nose",[0,4,4,4,4],"","minor"],
+  ["Repair of CSF leak",[0,1,2,3,4],"","other"],
+  ["Repair of choanal atresia",[0,0,1,2,3],"","other"],
+  ["Rhinoplasty",[0,1,2,2,2],"","other"],
+  ["Surgery for sinonasal tumours",[0,1,1,1,1],"","other"]]],
+ ["Pharynx and paediatric",[
+  ["Adenoidectomy",[0,3,4,5,5],25,"adeno"],
+  ["Tonsillectomy",[0,3,4,5,5],30,"tons"],
+  ["Drainage of peritonsillar abscess (quinsy)",[0,2,3,4,5],"","minor"],
+  ["Control of post-tonsillectomy bleeding",[0,2,3,4,5],"","other"],
+  ["Excision of thyroglossal duct / branchial cyst",[0,1,2,3,4],"","neck"],
+  ["Paediatric tracheostomy",[0,1,2,3,4],"","trach"],
+  ["Laser airway surgery",[0,1,2,3,4],"","mls"],
+  ["Central line / chest drain insertion",[0,1,2,3,3],"","other"]]],
+ ["Head, neck and airway",[
+  ["Microlaryngoscopy (laryngeal endoscopic surgery)",[0,2,3,4,5],"","mls"],
+  ["Panendoscopy for head and neck cancer under GA",[0,2,3,4,5],"","mls"],
+  ["Endoscopic assessment of dysphonia",[0,3,4,5,5],"","mls"],
+  ["Medialisation thyroplasty",[0,0,0,1,2],"","other"],
+  ["Oesophagoscopy / removal of foreign body (pharynx, oesophagus)",[0,2,3,4,5],"","oes"],
+  ["Examination under anaesthesia (mouth, nose, nasopharynx)",[0,3,4,5,5],"","minor"],
+  ["Bronchoscopy / airway endoscopy and foreign body",[0,2,3,4,5],10,"bron"],
+  ["Endotracheal intubation",[0,2,3,4,5],"","other"],
+  ["Tracheostomy",[0,2,3,4,5],5,"trach"],
+  ["Neck surgery (lymph node / neck mass excision)",[0,2,3,4,4],5,"neck"],
+  ["Biopsy (minor surgical procedure)",[0,3,4,5,5],20,"minor"]]],
+ ["Audiology",[
+  ["Pure tone audiometry (PTA)",[0,3,4,5,5],"","aud"],
+  ["Tympanometry",[0,3,4,5,5],"","aud"],
+  ["Vestibular assessment",[0,2,3,4,4],"","aud"]]]
 ];
 
 const FRAMEWORK={
@@ -420,7 +433,9 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),2200)}
 function download(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 const csv=rows=>"\ufeff"+rows.map(r=>r.map(c=>{c=String(c??"");return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(",")).join("\r\n");
-const LV=["—","Observe","Assist","Perform under supervision","Independent"],LS=["–","O","A","S","I"];
+/* Palestinian Board curriculum levels */
+const LV=["—","1 Observe","2 Assist","3 Under supervision","4 Independent, may need help","5 Independent"],LS=["–","1","2","3","4","5"];
+const ROLE=["—","Observed","Assistant (A)","Surgeon, under supervision (S)","Surgeon, independent (S)"];
 const resById=id=>ST.residents.find(r=>r.id===id);
 const sortedRes=()=>[...ST.residents].sort((a,b)=>a.level-b.level||a.name.localeCompare(b.name));
 const resLabel=id=>{const r=resById(id);return r?r.name+" (R"+r.level+")":""};
@@ -456,7 +471,7 @@ function migrate(){
   ST.v=3;return true;
 }
 function seedTables(){
-  if(!ST.procs&&typeof PROCEDURES!=="undefined"){ST.procs=[];PROCEDURES.forEach(([g,ps])=>ps.forEach(([n,lv,tg])=>ST.procs.push({id:uid(),group:g,name:n,lv:lv.slice(),target:tg||""})))}
+  if(!ST.procs&&typeof PROCEDURES!=="undefined"){ST.procs=[];PROCEDURES.forEach(([g,ps])=>ps.forEach(([n,lv,tg,lb])=>ST.procs.push({id:uid(),group:g,name:n,lv:lv.slice(),target:tg||"",lb:lb||""})))}
   if(!ST.frame&&typeof FRAMEWORK!=="undefined"){const F=FRAMEWORK;ST.frame=[
     {id:uid(),title:"Weekly pattern",body:F.weekly.map(([a,b])=>a+": "+b).join("\n")},
     {id:uid(),title:"Workplace-based assessments",body:F.assess.map(([a,b,c])=>a+" ("+b+"): "+c).join("\n")},
@@ -985,20 +1000,20 @@ function ensureHashes(emails){const miss=emails.filter(e=>!(e in HASHES));if(!mi
 let OPSY=0;
 function vOps(){
   const P=ST.procs||[];const groups=[...new Set(P.map(p=>p.group))];
-  let h=`<h2>Operative levels</h2><p class="lead">Expected level by year and target numbers. Tap a procedure to change it.</p>
-  <div class="legend">${[1,2,3,4].map(l=>`<span><i class="L${l}">${LS[l]}</i>${LV[l]}</span>`).join("")}</div>
+  let h=`<h2>Operative levels</h2><p class="lead">Expected level by year from the Palestinian Board curriculum (R1 is the general surgery year), and target numbers. Tap a procedure to change it.</p>
+  <div class="legend">${[1,2,3,4,5].map(l=>`<span><i class="L${l}">${LS[l]}</i>${LV[l]}</span>`).join("")}</div>
   <div class="row noprint" style="margin:10px 0"><button class="btn p" id="addproc">+ Add procedure</button><button class="btn" onclick="window.print()">Print</button></div>
   <div class="panel" style="overflow-x:auto"><table class="mx"><thead><tr><th>Procedure</th>${[1,2,3,4,5].map(y=>`<th>R${y}</th>`).join("")}<th style="text-align:right">Target</th></tr></thead><tbody>`;
-  groups.forEach(g=>{h+=`<tr class="grp"><td colspan="7">${esc(g)}</td></tr>`;P.filter(p=>p.group===g).forEach(p=>{h+=`<tr data-proc="${p.id}" style="cursor:pointer"><td class="p">${esc(p.name)}</td>${p.lv.map((l,i)=>`<td class="c"><i class="L${l}" title="R${i+1}: ${LV[l]}">${LS[l]}</i></td>`).join("")}<td class="tg num">${esc(p.target||"—")}</td></tr>`})});
+  groups.forEach(g=>{h+=`<tr class="grp"><td colspan="7">${esc(g)}</td></tr>`;P.filter(p=>p.group===g).forEach(p=>{h+=`<tr data-proc="${p.id}" style="cursor:pointer"><td class="p">${esc(p.name)}${p.lb&&lbSec(p.lb)?`<div class="note">Logbook: ${esc(lbSec(p.lb).t)}</div>`:""}</td>${p.lv.map((l,i)=>`<td class="c"><i class="L${l}" title="R${i+1}: ${LV[l]}">${LS[l]}</i></td>`).join("")}<td class="tg num">${esc(p.target||"—")}</td></tr>`})});
   return h+`</tbody></table></div>`;
 }
-function procSheet(id){const p=id?ST.procs.find(x=>x.id===id):{group:"",name:"",lv:[0,0,0,0,0],target:""};const groups=[...new Set(ST.procs.map(x=>x.group))];
+function procSheet(id){const p=id?ST.procs.find(x=>x.id===id):{group:"",name:"",lv:[0,0,0,0,0],target:"",lb:""};const groups=[...new Set(ST.procs.map(x=>x.group))];
   openSheet(`<h3>${id?"Edit procedure":"Add procedure"}</h3>${field("Group",inp("q_g",p.group,'list="dl_g"')+dlist("dl_g",groups))}${field("Procedure",inp("q_n",p.name))}
   <div class="row">${[0,1,2,3,4].map(i=>`<label class="f" style="flex:1;min-width:90px"><span>R${i+1}</span><select class="f2" id="q_l${i}">${LV.map((n,k)=>opt(k,n,k===p.lv[i])).join("")}</select></label>`).join("")}</div>
-  ${field("Target by graduation",inp("q_t",p.target))}
+  ${field("Target by graduation",inp("q_t",p.target))}${field("Section in the board logbook",`<select class="f2" id="q_lb">${LBS.map(x=>opt(x.k,x.t,x.k===(p.lb||"other"))).join("")}</select>`)}
   <div class="row"><button class="btn p" id="q_save">Save</button><button class="btn" id="q_cancel">Cancel</button>${id?'<button class="btn d" id="q_del">Delete</button>':""}</div>`);
   $("#q_cancel").onclick=closeSheet;
-  $("#q_save").onclick=()=>{const v={group:$("#q_g").value.trim()||"Other",name:$("#q_n").value.trim(),lv:[0,1,2,3,4].map(i=>+$("#q_l"+i).value),target:$("#q_t").value.trim()};if(!v.name)return;if(id)Object.assign(p,v);else ST.procs.push(Object.assign({id:uid()},v));save();closeSheet();rerender()};
+  $("#q_save").onclick=()=>{const v={group:$("#q_g").value.trim()||"Other",name:$("#q_n").value.trim(),lv:[0,1,2,3,4].map(i=>+$("#q_l"+i).value),target:$("#q_t").value.trim(),lb:$("#q_lb").value};if(!v.name)return;if(id)Object.assign(p,v);else ST.procs.push(Object.assign({id:uid()},v));save();closeSheet();rerender()};
   if(id)$("#q_del").onclick=()=>{if(confirm("Delete this procedure?")){ST.procs=ST.procs.filter(x=>x.id!==id);save();closeSheet();rerender()}};
 }
 /* ================= framework (editable) ================= */
@@ -1236,7 +1251,7 @@ const pidTxt=x=>hasPid(x)?`${esc(x.pin)} · #${esc(x.pfile)} · `:"";
 const pidMiss='<span class="tag" style="background:#FDECEA;color:#B42318">No patient ID</span>';
 function vLogTrainer(){
   const L=LOGB().filter(x=>x.sup===MYTR),P=L.filter(x=>x.status==="pending").sort((a,b)=>b.date.localeCompare(a.date)),D=L.filter(x=>x.status!=="pending").sort((a,b)=>b.date.localeCompare(a.date));
-  const row=(x,act)=>{const r=resById(x.rid)||{name:"—"};return `<div class="kv"><span class="w">${fd(x.date)} <b>${esc(r.name)}</b> · ${esc(procName(x))}${+x.n>1?" ×"+x.n:""}${act?"":" "+stTag(x.status||"ok")}${act&&!hasPid(x)?" "+pidMiss:""}<br><span class="note">${pidTxt(x)}${LV[+x.role||0]}${x.notes?" · "+esc(x.notes):""}</span></span>${act?`<span style="display:flex;gap:4px"><button class="btn sm mini p" data-lok="${x.id}">Approve</button><button class="btn sm mini" data-lno="${x.id}">Decline</button></span>`:""}</div>`};
+  const row=(x,act)=>{const r=resById(x.rid)||{name:"—"};return `<div class="kv"><span class="w">${fd(x.date)} <b>${esc(r.name)}</b> · ${esc(procName(x))}${+x.n>1?" ×"+x.n:""}${act?"":" "+stTag(x.status||"ok")}${act&&!hasPid(x)?" "+pidMiss:""}<br><span class="note">${pidTxt(x)}${ROLE[+x.role||0]}${x.notes?" · "+esc(x.notes):""}</span></span>${act?`<span style="display:flex;gap:4px"><button class="btn sm mini p" data-lok="${x.id}">Approve</button><button class="btn sm mini" data-lno="${x.id}">Decline</button></span>`:""}</div>`};
   return `<h2>Cases you supervised</h2><p class="lead">Residents name you as the supervising consultant. Approve the cases you saw.</p>
   <h3>Waiting for you (${P.length})</h3><div class="panel">${P.map(x=>row(x,true)).join("")||'<p class="note">Nothing waiting.</p>'}</div>
   <h3>Decided</h3><div class="panel">${D.slice(0,40).map(x=>row(x,false)).join("")||'<p class="note">None yet.</p>'}</div>`;
@@ -1263,35 +1278,89 @@ function vLog(){
   h+=`<div class="kpis"><div><b>${all}</b><span>cases logged</span></div><div><b>${tot[3]+tot[4]}</b><span>performed</span></div><div><b>${met}/${withT}</b><span>targets met</span></div></div>`;
   h+=`<div class="panel" style="overflow-x:auto;margin-top:12px"><table class="mx log"><thead><tr><th>Procedure</th><th title="Expected level this year">R${r.level}</th><th>O</th><th>A</th><th>S</th><th>I</th><th style="text-align:right">Performed / target</th></tr></thead><tbody>${rows||'<tr><td colspan="7" class="note">No cases logged in this period.</td></tr>'}</tbody></table>
   <p class="note" style="margin:8px 0 0">O observed · A assisted · S performed under supervision · I independent. The R${r.level} column is the expected level from Operative levels.</p></div>`;
+  h+=lbPanel(r.id);
   const PW=LOGB().filter(x=>x.rid===r.id&&x.status==="pending").sort((x,y)=>y.date.localeCompare(x.date));
-  if(PW.length)h+=`<h3 class="noprint">Waiting for approval (${PW.length})</h3><div class="panel noprint">${PW.map(x=>`<div class="kv"><span class="w">${fd(x.date)} <b>${esc(procName(x))}</b>${+x.n>1?" ×"+x.n:""}${hasPid(x)?"":" "+pidMiss}<br><span class="note">${pidTxt(x)}${LV[+x.role||0]}${x.sup?" · "+esc(x.sup):""}${x.notes?" · "+esc(x.notes):""}</span></span><span style="display:flex;gap:4px">${VIEWER?`<button class="btn sm mini" data-edlog="${x.id}">Edit</button>`:`<button class="btn sm mini p" data-lok="${x.id}">Approve</button><button class="btn sm mini" data-lno="${x.id}">Decline</button><button class="btn sm mini" data-edlog="${x.id}">Edit</button>`}</span></div>`).join("")}</div>`;
+  if(PW.length)h+=`<h3 class="noprint">Waiting for approval (${PW.length})</h3><div class="panel noprint">${PW.map(x=>`<div class="kv"><span class="w">${fd(x.date)} <b>${esc(procName(x))}</b>${+x.n>1?" ×"+x.n:""}${hasPid(x)?"":" "+pidMiss}<br><span class="note">${pidTxt(x)}${ROLE[+x.role||0]}${x.sup?" · "+esc(x.sup):""}${x.notes?" · "+esc(x.notes):""}</span></span><span style="display:flex;gap:4px">${VIEWER?`<button class="btn sm mini" data-edlog="${x.id}">Edit</button>`:`<button class="btn sm mini p" data-lok="${x.id}">Approve</button><button class="btn sm mini" data-lno="${x.id}">Decline</button><button class="btn sm mini" data-edlog="${x.id}">Edit</button>`}</span></div>`).join("")}</div>`;
   const E=LOGB().filter(x=>x.rid===r.id&&x.status!=="pending"&&x.date>=a&&x.date<=b).sort((x,y)=>y.date.localeCompare(x.date));
-  h+=`<h3>Cases</h3><div class="panel">${E.slice(0,60).map(x=>`<div class="kv"><span class="w">${fd(x.date)} <b>${esc(procName(x))}</b>${+x.n>1?" ×"+x.n:""}${x.status==="rejected"?" "+stTag("rejected"):""}<br><span class="note">${pidTxt(x)}${LV[+x.role||0]}${x.sup?" · "+esc(x.sup):""}${x.notes?" · "+esc(x.notes):""}</span></span><span class="noprint">${VIEWER?"":`<button class="btn sm mini" data-edlog="${x.id}">Edit</button>`}</span></div>`).join("")||'<p class="note">None yet.</p>'}${E.length>60?`<p class="note">Showing the latest 60 of ${E.length}. Excel has all of them.</p>`:""}</div>`;
+  h+=`<h3>Cases</h3><div class="panel">${E.slice(0,60).map(x=>`<div class="kv"><span class="w">${fd(x.date)} <b>${esc(procName(x))}</b>${+x.n>1?" ×"+x.n:""}${x.status==="rejected"?" "+stTag("rejected"):""}<br><span class="note">${pidTxt(x)}${ROLE[+x.role||0]}${x.sup?" · "+esc(x.sup):""}${x.notes?" · "+esc(x.notes):""}</span></span><span class="noprint">${VIEWER?"":`<button class="btn sm mini" data-edlog="${x.id}">Edit</button>`}</span></div>`).join("")||'<p class="note">None yet.</p>'}${E.length>60?`<p class="note">Showing the latest 60 of ${E.length}. Excel has all of them.</p>`:""}</div>`;
   return h;
 }
+/* ================= PMC logbook (printable) ================= */
+const LBS=[["adeno","Adenoidectomy",60,25,35],["tons","Tonsillectomy",60,30,40],["myr","Myringotomy +/- Grommet insertion",60,0,0],["sept","Septoplasty",40,15,20],["fess","FESS",40,15,10],["tymp","Tympanoplasty",20,0,0],["mast","Cortical mastoidectomy",20,5,10],["mls","Microlaryngoscopy",20,0,0],["oes","Oesophagoscopy",20,0,0],["trach","Tracheostomy",20,5,10],["nfx","Nasal bone repair (trauma)",20,5,5],["bron","Bronchoscopy",20,10,10],["neck","Neck surgery",20,5,5],["minor","Minor surgical procedures and biopsies",20,20,10],["aud","Audiology (PTA, Tympanometry, vestibular)",20,0,0],["other","Other surgeries (DCR, rhinoplasty, salivary glands, thyroid, ...)",40,0,0]].map(([k,t,rows,S,A])=>({k,t,rows,S,A}));
+const lbSec=k=>LBS.find(s=>s.k===k);
+const lbOf=x=>{const p=procById(x.proc);return p&&p.lb&&lbSec(p.lb)?p.lb:"other"};
+const lbCases=rid=>LOGB().filter(x=>okRec(x)&&x.rid===rid&&+x.role>=2).sort((a,b)=>a.date.localeCompare(b.date));
+function lbCount(rid){const c={};LBS.forEach(s=>c[s.k]={S:0,A:0});lbCases(rid).forEach(x=>{const o=c[lbOf(x)];if(+x.role>=3)o.S+=(+x.n||1);else o.A+=(+x.n||1)});return c}
+function lbPanel(rid){const c=lbCount(rid);const cell=(v,m)=>m?`<span class="${v>=m?"pass":""}">${v}/${m}</span>`:(v||"");
+  return `<h3>Palestinian Board logbook</h3><div class="panel" style="overflow-x:auto"><table class="mx log"><thead><tr><th>Logbook section</th><th style="text-align:right">S (surgeon)</th><th style="text-align:right">A (assistant)</th></tr></thead><tbody>${LBS.map(s=>`<tr><td class="p">${esc(s.t)}</td><td class="n">${cell(c[s.k].S,s.S)}</td><td class="n">${cell(c[s.k].A,s.A)}</td></tr>`).join("")}</tbody></table>
+  <p class="note" style="margin:8px 0 0">Approved cases fill the official logbook by themselves: assisted cases go under A, cases done under supervision or independently go under S. Observed cases are not counted. The numbers after the slash are the minimums of the Palestinian Medical Council.</p>
+  <div class="row noprint" style="margin-top:8px"><button class="btn p" data-pbook="${rid}">Print logbook</button></div></div>`}
+const lbD=s=>{if(!s)return"";const [y,m,d]=s.split("-");return d+"/"+m+"/"+y};
+function printBook(rid){const r=resById(rid);if(!r)return;let d=null;try{d=roadData(rid)}catch(e){}
+  const bs=d&&d.boardStart||"",end=bs?addD(addM(bs,60),-1):"";const L=lbCases(rid);const E=s=>esc(s==null?"":String(s));
+  const tbl=(head,rows,min)=>`<table class="pb"><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>${min?`<p class="pbmin">${min}</p>`:""}`;
+  const pad=(rows,n,cols)=>{for(let i=rows.length;i<n;i++)rows.push(`<tr><td>${i+1}</td>${"<td></td>".repeat(cols-1)}</tr>`);return rows};
+  let h=`<div class="pbbar noprint"><button class="btn p" id="pb_print">Print / Save as PDF</button><button class="btn" id="pb_close">Close</button><span class="note">You can type in the empty boxes on the cover before printing.</span></div>`;
+  h+=`<section class="pg cover"><p class="pbc">State of Palestine<br>Palestinian Medical Council</p><h1>Otorhinolaryngology<br>Head and Neck Surgery</h1><h2>Resident Logbook</h2>
+  <table class="pb kvt"><tr><th>Name</th><td contenteditable="true">${E(r.name)}</td></tr><tr><th>Training center</th><td contenteditable="true">${E(ST.center||"")}</td></tr><tr><th>Starting date</th><td contenteditable="true">${lbD(bs)}</td></tr><tr><th>Expected ending date</th><td contenteditable="true">${lbD(end)}</td></tr><tr><th>Current year</th><td>R${r.level}</td></tr></table>
+  <p class="pbsmall">Printed ${lbD(today())} from ${E(ST.name)}.</p></section>`;
+  /* rotation plan */
+  const MO=["Oct","Nov","Dec","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep"];let y0=bs?+bs.slice(0,4)-(+bs.slice(5,7)<10?1:0):0;const B=d&&d.blocks||[];
+  let rot=[];for(let y=1;y<=5;y++){const ay=y0+y-1;rot.push(`<tr><th>R${y}${y0?`<br><small>${ay}/${String(ay+1).slice(2)}</small>`:""}</th>${MO.map((m,i)=>{if(!y0)return"<td></td>";const mm=(i+9)%12+1,yy=i<3?ay:ay+1;const mid=`${yy}-${String(mm).padStart(2,"0")}-15`;const b=B.find(x=>x.from<=mid&&mid<=x.to);return `<td>${b?E(b.n):(mid>=bs&&(!end||mid<=end)?"ENT":"")}</td>`}).join("")}<td></td></tr>`)}
+  h+=`<section class="pg"><h3>Rotational plan</h3><table class="pb rot"><thead><tr><th></th>${MO.map(m=>`<th>${m}</th>`).join("")}<th>Supervisor</th></tr></thead><tbody>${rot.join("")}</tbody></table></section>`;
+  /* procedure sections */
+  const tot={};LBS.forEach((s,i)=>{const X=L.filter(x=>lbOf(x)===s.k);let S=0,A=0;
+    const rows=X.map((x,j)=>{const isS=+x.role>=3,n=+x.n||1;if(isS)S+=n;else A+=n;return `<tr><td>${j+1}</td><td>${lbD(x.date)}</td><td>${E(x.pfile)}</td><td>${E(x.age)}</td><td>${E(x.dx)}</td><td>${E(procName(x))}${n>1?" ×"+n:""}</td><td class="ck">${isS?"✓":""}</td><td class="ck">${isS?"":"✓"}</td><td>${E(x.sup)}</td></tr>`});tot[s.k]={S,A};
+    pad(rows,s.rows,9);
+    h+=`<section class="pg"><h3>${i+1}. ${E(s.t)}</h3>${tbl(["No","Date","File #","Age","Diagnosis","Procedure","S","A","Trainer sign"],rows,(s.S||s.A?`At least: S ${s.S}, A ${s.A}. `:"")+`Done: S ${S}, A ${A}.`)}</section>`});
+  /* operative notes */
+  const ON=L.filter(x=>x.opn);
+  h+=`<section class="pg"><h3>Notes of operations</h3>${tbl(["No","Date","File #","Topic","Procedure","Trainer"],pad(ON.map((x,j)=>`<tr><td>${j+1}</td><td>${lbD(x.date)}</td><td>${E(x.pfile)}</td><td>${E(x.dx)}</td><td>${E(procName(x))}</td><td>${E(x.sup)}</td></tr>`),50,6),`At least: detailed notes of 50 operations. Done: ${ON.length}.`)}</section>`;
+  /* academic activities from the lectures schedule */
+  const t=today(),LC=(ST.lectures||[]).filter(l=>l.presenter===rid&&l.date<=t&&l.status!=="cancelled").sort((a,b)=>a.date.localeCompare(b.date));const ty=k=>LC.filter(l=>l.type===k);
+  const ttl=l=>l.title&&!/^(case presentation|journal club|morbidity and mortality( meeting)?)$/i.test(l.title.trim())?l.title:"";
+  h+=`<section class="pg"><h3>Case presentations</h3>${tbl(["#","Date","File #","Age","Sex","Diagnosis","Trainer"],pad(ty("Case presentation").map((l,j)=>`<tr><td>${j+1}</td><td>${lbD(l.date)}</td><td></td><td></td><td></td><td>${E(ttl(l))}</td><td></td></tr>`),60,7))}</section>`;
+  h+=`<section class="pg"><h3>Grand rounds</h3>${tbl(["#","Date","Departments","Significant cases","Trainer"],pad([],20,5))}</section>`;
+  h+=`<section class="pg"><h3>Journal clubs</h3>${tbl(["#","Date","Title of paper","Trainer"],pad(ty("Journal club").map((l,j)=>`<tr><td>${j+1}</td><td>${lbD(l.date)}</td><td>${E(ttl(l))}</td><td></td></tr>`),20,4))}</section>`;
+  h+=`<section class="pg"><h3>Morbidity and mortality meetings</h3>${tbl(["#","Date","Significant cases","Trainer"],pad(ty("Morbidity and mortality meeting").map((l,j)=>`<tr><td>${j+1}</td><td>${lbD(l.date)}</td><td>${E(ttl(l))}</td><td></td></tr>`),20,4))}</section>`;
+  h+=`<section class="pg"><h3>Interdepartmental activities</h3>${tbl(["#","Date","Department","Activity","Speaker","Trainer"],pad([],20,6))}</section>`;
+  const OT=LC.filter(l=>!["Case presentation","Journal club","Morbidity and mortality meeting"].includes(l.type));
+  h+=`<section class="pg"><h3>Other scientific activities</h3>${tbl(["#","Date","Department","Activity","Speaker","Trainer"],pad(OT.map((l,j)=>`<tr><td>${j+1}</td><td>${lbD(l.date)}</td><td>ENT</td><td>${E((l.type||"Lecture")+": "+(l.title||""))}</td><td>${E(r.name)}</td><td></td></tr>`),20,6))}</section>`;
+  h+=`<section class="pg"><h3>Conferences</h3>${tbl(["#","Date","Title","Place","Trainer"],pad([],20,5))}</section>`;
+  h+=`<section class="pg"><h3>Training courses and workshops</h3>${tbl(["#","Date","Title","Duration","Place","Trainer"],pad(["Temporal bone dissection","Head and neck courses (optional)","FESS"].map((c,j)=>`<tr><td>${j+1}</td><td></td><td>${c}</td><td></td><td></td><td></td></tr>`),20,6))}</section>`;
+  h+=`<section class="pg"><h3>Summary of procedures</h3>${tbl(["Section","S done","S minimum","A done","A minimum"],LBS.map(s=>`<tr><td>${E(s.t)}</td><td>${tot[s.k].S}</td><td>${s.S||"—"}</td><td>${tot[s.k].A}</td><td>${s.A||"—"}</td></tr>`))}
+  <table class="pb kvt sign"><tr><th>Program director</th><td></td></tr><tr><th>Signature and date</th><td></td></tr></table>
+  <div dir="rtl" class="cm"><h3>اللجنة العلمية لاختصاص الأنف والأذن والحنجرة</h3><p>د. عيسى مسلم (رئيس اللجنة)<br>د. محمد مراد<br>د. هيثم العجلة<br>د. إبراهيم العقاد<br>د. ناهض المصري</p></div></section>`;
+  let el=$("#pbook");if(!el){el=document.createElement("div");el.id="pbook";el.setAttribute("data-notr","");document.body.appendChild(el)}
+  el.innerHTML=h;document.body.classList.add("pb");window.scrollTo(0,0);
+  $("#pb_print").onclick=()=>window.print();$("#pb_close").onclick=()=>{document.body.classList.remove("pb");el.innerHTML=""};
+}
 function procOptions(sel){const P=ST.procs||[];return [...new Set(P.map(p=>p.group))].map(g=>`<optgroup label="${esc(g)}">${P.filter(p=>p.group===g).map(p=>opt(p.id,p.name,p.id===sel)).join("")}</optgroup>`).join("")+opt("","Other (type below)",!sel)}
-function logSheet(id){const x=id?LOGB().find(e=>e.id===id):{rid:LOGR,date:today(),proc:"",procText:"",role:2,n:1,sup:"",notes:"",pin:"",pfile:""};if(!x)return;const oldOk=!!id&&x.status==="ok"&&!hasPid(x);
+function logSheet(id){const x=id?LOGB().find(e=>e.id===id):{rid:LOGR,date:today(),proc:"",procText:"",role:2,n:1,sup:"",notes:"",pin:"",pfile:"",age:"",dx:"",opn:false};if(!x)return;const oldOk=!!id&&x.status==="ok"&&!hasPid(x);
   openSheet(`<h3>${id?"Edit case":"Add case"}</h3>
   ${field("Resident",`<select class="f2" id="g_r" ${VIEWER?"disabled":""}>${sortedRes().map(r=>opt(r.id,r.name+" (R"+r.level+")",r.id===x.rid)).join("")}</select>`)}
   <div class="row"><div style="flex:1;min-width:140px">${field("Date",inp("g_d",x.date,'type="date"'))}</div><div style="flex:1;min-width:90px;${+x.n>1?"":"display:none"}">${field("Number of cases",inp("g_n",x.n||1,'type="number" min="1"'))}</div></div>
   <div class="row"><div style="flex:1;min-width:120px">${field("Patient initials",inp("g_pin",x.pin||"",'maxlength="5" placeholder="e.g. AS" autocapitalize="characters"'))}</div><div style="flex:1;min-width:120px">${field("Patient file number",inp("g_pf",x.pfile||"",'inputmode="numeric" placeholder="e.g. 123456"'))}</div></div>
   <p class="note" style="margin-top:-6px">Required. First letter of the patient's first name and of the family name, and the hospital file number.</p>
+  <div class="row"><div style="flex:1;min-width:90px">${field("Patient age",inp("g_age",x.age||"",'inputmode="decimal" maxlength="6" placeholder="e.g. 7 or 8m"'))}</div><div style="flex:3;min-width:180px">${field("Diagnosis",inp("g_dx",x.dx||"",'maxlength="120" placeholder="e.g. Chronic tonsillitis"'))}</div></div>
   ${field("Procedure",`<select class="f2" id="g_p">${procOptions(x.proc)}</select>`)}${field("Other procedure (if not on the list)",inp("g_pt",x.procText))}
-  ${field("Role",`<select class="f2" id="g_role">${[1,2,3,4].map(k=>opt(k,LV[k],k===+x.role)).join("")}</select>`)}
+  ${field("Role",`<select class="f2" id="g_role">${[1,2,3,4].map(k=>opt(k,ROLE[k],k===+x.role)).join("")}</select>`)}
   ${field("Supervising consultant",`<select class="f2" id="g_sup">${opt("","—",!x.sup)}${[...new Set([...trainersList(),...(x.sup?[x.sup]:[])])].map(t=>opt(t,t,t===x.sup)).join("")}</select>`)}
   <p class="note" style="margin-top:-6px">The consultant you choose can approve this case from their own account.</p>
   ${field("Notes (no patient names)",inp("g_notes",x.notes))}
+  <label style="display:flex;gap:8px;align-items:center;margin:-4px 0 10px"><input type="checkbox" id="g_opn" ${x.opn?"checked":""}> I wrote the detailed operation note for this case</label>
   <div class="row"><button class="btn p" id="g_save">Save</button>${id?"":'<button class="btn" id="g_more">Save and add another</button>'}<button class="btn" id="g_cancel">Cancel</button>${id?'<button class="btn d" id="g_del">Delete</button>':""}</div>`);
-  const val=()=>({rid:$("#g_r").value,date:$("#g_d").value,proc:$("#g_p").value,procText:$("#g_p").value?"":$("#g_pt").value.trim(),role:+$("#g_role").value,n:Math.max(1,+$("#g_n").value||1),sup:$("#g_sup").value.trim(),notes:$("#g_notes").value.trim(),pin:$("#g_pin").value.replace(/[\s.]/g,"").toUpperCase(),pfile:$("#g_pf").value.trim()});
+  const val=()=>({rid:$("#g_r").value,date:$("#g_d").value,proc:$("#g_p").value,procText:$("#g_p").value?"":$("#g_pt").value.trim(),role:+$("#g_role").value,n:Math.max(1,+$("#g_n").value||1),sup:$("#g_sup").value.trim(),notes:$("#g_notes").value.trim(),pin:$("#g_pin").value.replace(/[\s.]/g,"").toUpperCase(),pfile:$("#g_pf").value.trim(),age:$("#g_age").value.trim(),dx:$("#g_dx").value.trim(),opn:$("#g_opn").checked});
   const put=()=>{const v=val();if(VIEWER)v.rid=MYRID;if(!v.rid||!v.date||(!v.proc&&!v.procText)){toast("Choose the resident, date and procedure");return false}
+    if(!id&&!v.dx){toast("Write the diagnosis");return false}
     if(!oldOk&&(!/^\p{L}{2}$/u.test(v.pin)||!/^[A-Za-z0-9\-\/]{2,}$/.test(v.pfile))){toast("Write the patient's 2 initials and file number");return false}
     const y=Object.assign({id:id||uid(),status:VIEWER?"pending":(x.status||"ok"),by:x.by||(VIEWER?"res":"admin"),at:x.at||new Date().toISOString()},v);if(VIEWER)y.status="pending";recPut("logs",y);LOGR=v.rid;return true};
   $("#g_cancel").onclick=closeSheet;
   $("#g_save").onclick=()=>{if(put()){closeSheet();toast("Saved");rerender()}};
-  if(!id)$("#g_more").onclick=()=>{if(put()){toast("Saved");$("#g_pt").value="";$("#g_notes").value="";$("#g_pin").value="";$("#g_pf").value="";$("#g_n").value=1;rerender()}};
+  if(!id)$("#g_more").onclick=()=>{if(put()){toast("Saved");$("#g_pt").value="";$("#g_notes").value="";$("#g_pin").value="";$("#g_pf").value="";$("#g_age").value="";$("#g_dx").value="";$("#g_opn").checked=false;$("#g_n").value=1;rerender()}};
   if(id)$("#g_del").onclick=()=>{if(!confirm("Delete this case?"))return;recDel("logs",id);closeSheet();rerender()};
 }
-function logCsv(){const rows=[["Date","Resident","Year","Patient initials","File number","Group","Procedure","Role","Cases","Supervisor","Notes"]].concat(LOGB().filter(x=>okRec(x)&&(!VIEWER||x.rid===MYRID)).slice().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>{const r=resById(x.rid)||{};const p=procById(x.proc);return [x.date,r.name||"",r.level?"R"+r.level:"",x.pin||"",x.pfile||"",p?p.group:"",procName(x),LV[+x.role||0],x.n||1,x.sup,x.notes]}));
+function logCsv(){const rows=[["Date","Resident","Year","Patient initials","File number","Group","Procedure","Role","Cases","Supervisor","Notes","Age","Diagnosis","Logbook section"]].concat(LOGB().filter(x=>okRec(x)&&(!VIEWER||x.rid===MYRID)).slice().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>{const r=resById(x.rid)||{};const p=procById(x.proc);return [x.date,r.name||"",r.level?"R"+r.level:"",x.pin||"",x.pfile||"",p?p.group:"",procName(x),ROLE[+x.role||0],x.n||1,x.sup,x.notes,x.age||"",x.dx||"",lbSec(lbOf(x)).t]}));
   download(new Blob([csv(rows)],{type:"text/csv"}),"logbook.csv")}
 
 /* ================= assessments (Mini-CEX, DOPS) ================= */
@@ -1410,7 +1479,7 @@ function icsFor(k,m){const isRes=k.startsWith("r:"),id=k.slice(2),t=today();cons
 const icsEsc=s=>String(s||"").replace(/\\/g,"\\\\").replace(/\n/g,"\\n").replace(/([,;])/g,"\\$1");
 function bindPhase1(){const on=(sel,f)=>{const e=$(sel);if(e)e.onclick=f};const ch=(sel,f)=>{const e=$(sel);if(e)e.onchange=f};
   ch("#logr",()=>{LOGR=$("#logr").value;rerender()});ch("#logp",()=>{LOGP=$("#logp").value;rerender()});
-  on("#addlog",()=>logSheet(null));on("#logcsv",logCsv);$$("[data-edlog]").forEach(b=>b.onclick=()=>logSheet(b.dataset.edlog));
+  on("#addlog",()=>logSheet(null));$$("[data-pbook]").forEach(b=>b.onclick=()=>printBook(b.dataset.pbook));on("#logcsv",logCsv);$$("[data-edlog]").forEach(b=>b.onclick=()=>logSheet(b.dataset.edlog));
   ch("#evr",()=>{EVR=$("#evr").value;rerender()});ch("#evp",()=>{EVP=$("#evp").value;rerender()});
   on("#addev",()=>evalSheet(null,"Mini-CEX"));on("#addev2",()=>evalSheet(null,"DOPS"));on("#evcsv",evCsv);$$("[data-ev]").forEach(b=>b.onclick=()=>evalSheet(b.dataset.ev));
   on("#drules",rulesSheet);
@@ -1689,7 +1758,7 @@ service cloud.firestore {
     function trDecides() { return isTr(resource.data.sup) && resource.data.status == 'pending' && request.resource.data.status in ['ok','rejected'] && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','decidedBy']); }
     function isCm() { return isViewer() && exists(/databases/$(db)/documents/access/conduct) && email() in get(/databases/$(db)/documents/access/conduct).data.members; }
     function okCond() { return request.resource.data.rid is string && request.resource.data.by == email() && request.resource.data.kind in ['penalty','award'] && request.resource.data.keys().hasOnly(['rid','kind','type','cause','date','details','extra','until','byName','by','at']); }
-    function okNew() { return request.resource.data.status == 'pending' && request.resource.data.keys().hasOnly(['rid','kind','date','proc','procText','role','n','sup','notes','from','to','withRid','withDate','reason','status','at','by','pin','pfile']); }
+    function okNew() { return request.resource.data.status == 'pending' && request.resource.data.keys().hasOnly(['rid','kind','date','proc','procText','role','n','sup','notes','from','to','withRid','withDate','reason','status','at','by','pin','pfile','age','dx','opn']); }
     function okProf() { return request.resource.data.email == email() && request.resource.data.status == 'pending' && request.resource.data.keys().hasOnly(['email','name','phone','boardStart','susp','ms','status','at']); }
     match /access/lists { allow read, write: if isAdmin(); }
     match /access/res { allow read, write: if isAdmin(); }
@@ -1754,6 +1823,27 @@ async function start(){
    assessment domains, curriculum and framework text stay in English. */
 let LANG="en";try{LANG=localStorage.getItem("ent-lang")==="ar"?"ar":"en"}catch(e){}
 const AR={
+"Palestinian Board logbook":"لوق بوك البورد الفلسطيني",
+"Print logbook":"طباعة اللوق بوك",
+"Patient age":"عمر المريض",
+"Diagnosis":"التشخيص",
+"Write the diagnosis":"اكتب التشخيص",
+"I wrote the detailed operation note for this case":"كتبت تقرير العملية المفصّل لهاي الحالة",
+"Section in the board logbook":"القسم في لوق بوك البورد",
+"Logbook section":"قسم اللوق بوك",
+"S (surgeon)":"S (جرّاح)",
+"A (assistant)":"A (مساعد)",
+"Observed":"مشاهدة",
+"Assistant (A)":"مساعد (A)",
+"Surgeon, under supervision (S)":"جرّاح تحت الإشراف (S)",
+"Surgeon, independent (S)":"جرّاح مستقل (S)",
+"1 Observe":"1 مشاهدة",
+"2 Assist":"2 مساعدة",
+"3 Under supervision":"3 تحت الإشراف",
+"4 Independent, may need help":"4 مستقل وقد يحتاج مساعدة",
+"5 Independent":"5 مستقل",
+"Approved cases fill the official logbook by themselves: assisted cases go under A, cases done under supervision or independently go under S. Observed cases are not counted. The numbers after the slash are the minimums of the Palestinian Medical Council.":"الحالات المعتمدة بتنزل لحالها في اللوق بوك الرسمي: الحالات اللي ساعدت فيها تحت A، واللي عملتها تحت الإشراف أو لحالك تحت S. حالات المشاهدة ما بتنحسب. الرقم بعد الشرطة هو الحد الأدنى المطلوب من المجلس الطبي الفلسطيني.",
+"Expected level by year from the Palestinian Board curriculum (R1 is the general surgery year), and target numbers. Tap a procedure to change it.":"المستوى المتوقع لكل سنة حسب منهج البورد الفلسطيني (R1 سنة الجراحة العامة)، والأعداد المطلوبة. اضغط على العملية لتعدّلها.",
 "My schedule":"جدولي","This week":"هذا الأسبوع","Lectures":"المحاضرات","Exams":"الامتحانات","Theatre":"العمليات","Duty roster":"جدول المناوبات","Requests":"الطلبات","Rotations":"الروتيشن","Residents":"المقيمون","Reports":"التقارير","Logbook":"سجل الحالات","Assessments":"التقييمات","Conduct":"المكافآت والعقوبات","Operative levels":"مستويات العمليات","Framework":"الإطار التدريبي","Surgery booking":"حجز العمليات","Every major operation must be registered on the department's Google Form, at the same time as the official hospital booking.":"لازم تتسجل كل عملية كبرى على فورم القسم (Google Form)، بنفس وقت الحجز الرسمي في المستشفى.","This keeps all patients easy to reach, especially on delegation days.":"هيك بنضمن سهولة الوصول لكل المرضى، خصوصاً أيام الوفود.","Especially:":"خصوصاً:","Open booking form":"افتح فورم الحجز","Head of Department":"رئيس القسم","Titles":"الألقاب","Save titles":"احفظ الألقاب","Optional job title shown next to the trainer's name, e.g. Head of Department.":"لقب اختياري بيظهر جنب اسم المدرب، مثلاً رئيس القسم.","Announcements":"الإعلانات","+ New announcement":"+ إعلان جديد","New announcement":"إعلان جديد","Send to everyone":"ابعت للكل","Announcement sent":"انبعت الإعلان","Delete this announcement?":"تحذف هالإعلان؟","No announcements yet. What you write here shows on everyone's Home screen and bell.":"ما في إعلانات لسا. اللي بتكتبه هون بيطلع لكل الناس عالرئيسية وبالجرس.","Everyone in the program sees it on Home and in the bell. Residents with an email also get it in their next update email.":"كل اللي بالبرنامج بيشوفوه عالرئيسية وبالجرس، والمقيمين اللي إلهم إيميل بيوصلهم كمان بإيميل التحديثات الجاي.","Theatre roles":"الأدوار بالعمليات","Roles":"الأدوار","Shown next to the resident's name on the theatre lists.":"بتظهر جنب اسم المقيم بليستات العمليات.","ICD codes":"أكواد ICD","No match.":"ما في نتائج.","Most common ENT procedures (ICD-9-CM) with their usual diagnoses (ICD-10).":"أشهر عمليات الأنف والأذن والحنجرة (ICD-9-CM) مع التشخيصات المعتادة إلها (ICD-10).","Settings":"الإعدادات",
 "ENT Residency Program":"برنامج إقامة الأنف والأذن والحنجرة","view only":"عرض فقط","Language":"اللغة",
 "Save":"حفظ","Cancel":"إلغاء","Close":"إغلاق","Delete":"حذف","Remove":"إزالة","Add":"إضافة","Edit":"تعديل","Open":"فتح","Show":"عرض","Send":"إرسال","Done":"تم","Print":"طباعة","Now":"الآن","Excel":"Excel",

@@ -1,4 +1,4 @@
-const C='ent-program-v29';const CORE=['./','index.html'];const OPT=['manifest.json','icon-192.png','icon-512.png'];
+const C='ent-program-v31';const CORE=['./','index.html'];const OPT=['manifest.json','icon-192.png','icon-512.png','logbook-template.docx'];
 /* Safari refuses a cached page that came from a redirect: keep a clean copy */
 const clean=async x=>x&&x.redirected?new Response(await x.blob(),{status:x.status,statusText:x.statusText,headers:x.headers}):x;
 const get=async f=>{const x=await fetch(new Request(f,{cache:'reload'}));if(!x||!x.ok)throw new Error(f);return clean(x)};

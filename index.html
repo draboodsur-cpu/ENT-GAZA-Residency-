@@ -21,6 +21,11 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 system
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--act);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums}
+nav.appbar{display:flex;gap:6px;padding:6px 8px;background:var(--bg);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+nav.appbar a{flex:1 1 0;min-width:0;text-align:center;padding:7px 2px;border-radius:9px;font-size:.82rem;font-weight:600;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav.appbar a.on{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+nav.appbar a[aria-disabled="true"]{opacity:.45;pointer-events:none}
+@media print{nav.appbar{display:none!important}}
 header.app{background:var(--brand);color:var(--on-brand);padding:18px 16px 0}
 header.app .in{max-width:980px;margin:0 auto}
 header.app h1{margin:0;font-size:1.45rem;font-weight:700;letter-spacing:-.01em}
@@ -214,6 +219,10 @@ select.f2,input.f2,textarea.f2{width:100%;padding:8px 10px;border:1px solid var(
 </style>
 </head>
 <body>
+<nav class="appbar" aria-label="ENT apps" translate="no">
+ <a data-app="mcq" target="_blank" rel="noopener">MCQ</a><a data-app="osce" target="_blank" rel="noopener">OSCE</a><a class="on" href="./" aria-current="page">Residency</a><a data-app="cases" target="_blank" rel="noopener">Cases</a>
+</nav>
+<script>(function(){var U={mcq:"https://ent-bank-abdalhadi.dr-abood-sur.workers.dev",osce:"https://ent-osce.dr-abood-sur.workers.dev",cases:"https://script.google.com/macros/s/AKfycbwlKh6pAv9uoMMIXp2Xv3LQEO5fLpRsEIenScDsj0JNoYGQF2mBmd6I-R40twTon6cW/exec"};document.querySelectorAll("nav.appbar a[data-app]").forEach(function(a){var u=U[a.dataset.app];if(u)a.href=u;else a.setAttribute("aria-disabled","true")})})();</script>
 <header class="app"><div class="in"><h1 id="pname">ENT Residency Program</h1><p id="psub"></p></div>
 <nav class="tabs" role="tablist">
  <button data-t="home">Home</button><button data-t="mine">My schedule</button><button data-t="week">This week</button><button data-t="lectures">Lectures</button><button data-t="exams">Exams</button><button data-t="theatre">Theatre</button><button data-t="duty">Duty roster</button><button data-t="reqs">Requests</button><button data-t="rot">Rotations</button><button data-t="people">Residents</button><button data-t="road">Roadmap</button><button data-t="report">Reports</button><button data-t="log">Logbook</button><button data-t="icd">ICD</button><button data-t="book">Surgery booking</button><button data-t="assess">Assessments</button><button data-t="conduct">Conduct</button><button data-t="ops">Operative levels</button><button data-t="frame">Framework</button><button data-t="settings">Settings</button>

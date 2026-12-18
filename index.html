@@ -1982,6 +1982,8 @@ function readProf(){const ms={};MS.forEach(([k])=>{const c=document.querySelecto
   const susp=$$(".pf-s").map(r=>({from:r.querySelector(".pf-sf").value,to:r.querySelector(".pf-st").value,reason:r.querySelector(".pf-sr").value.trim()})).filter(s=>s.from||s.to||s.reason);
   const rots=$$(".pf-r").map(r=>{const d=r.querySelector(".pf-rd").value;return {n:r.dataset.n,done:d===""?null:d==="1",from:d==="1"?r.querySelector(".pf-rf").value:"",to:d==="1"?r.querySelector(".pf-rt").value:""}}).filter(r=>r.done!==null);
   return {name:$("#pf_name").value.trim(),phone:$("#pf_phone").value.trim(),boardStart:$("#pf_bs").value,susp,ms,rots,rotsN:$$(".pf-r").length}}
+/* a stale sign-in token (e.g. email just verified) gives permission-denied: refresh it and try once more */
+async function profPut(f){try{return await f()}catch(e){if(e&&e.code==="permission-denied"&&LIVE.user){try{await LIVE.user.reload();await LIVE.user.getIdToken(true)}catch(_){}return await f()}throw e}}
 const cleanProf=v=>{const o=Object.assign({},v);delete o.rotsN;delete o.trainer;if(v.trainer){o.boardStart="";o.susp=[];o.ms={};o.rots=[]}return o};
 /* trainer sign-ups only give name and phone */
 function trMode(on){$$(".pf-res").forEach(e=>e.style.display=on?"none":"");const b=$("#pf_bs");if(b)b.closest("div[style]").style.display=on?"none":""}
@@ -2016,7 +2018,7 @@ function profForm(d,onDone){const {fs,db}=LIVE;
     $("#pf_claim").onchange=e=>{const v=e.target.value,r=L.find(x=>x.id===v);trMode(v.startsWith("t:"));if(!$("#pf_name").value.trim()){if(r)$("#pf_name").value=r.name;else if(v.length>2)$("#pf_name").value=v.slice(2)}};trMode(c.startsWith("t:"))}).catch(()=>{const b=$("#pf_cb");if(b)b.remove()});
   $("#pf_send").onclick=async()=>{const v0=readProf(),cl=$("#pf_claim");v0.trainer=!!(cl&&cl.value.startsWith("t:"));let e=profErr(v0);if(!e&&cl&&!cl.value)e="Choose your name from the list";if(e){$("#pf_m").textContent=tr(e);return}const v=cleanProf(v0);
     if(cl)v.claim=cl.value==="new"?"":cl.value;
-    $("#pf_send").disabled=true;try{const doc=Object.assign({email:String(LIVE.user.email).toLowerCase(),status:"pending",at:new Date().toISOString()},v);await fs.setDoc(fs.doc(db,"profiles",LIVE.user.uid),doc);if(onDone)onDone(doc);else profWait(doc)}catch(err){$("#pf_send").disabled=false;$("#pf_m").textContent=tr("Could not send: ")+(err.code||err.message)}}}
+    $("#pf_send").disabled=true;try{const doc=Object.assign({email:String(LIVE.user.email).toLowerCase(),status:"pending",at:new Date().toISOString()},v);await profPut(()=>fs.setDoc(fs.doc(db,"profiles",LIVE.user.uid),doc));if(onDone)onDone(doc);else profWait(doc)}catch(err){$("#pf_send").disabled=false;$("#pf_m").textContent=tr("Could not send: ")+(err.code||err.message)}}}
 function profWait(d){shell(`<h2>Thank you, ${esc(d.name||"")}</h2><p>Your details were sent to the program director for review. You can open the program once they approve them.</p>
   <div class="row"><button class="btn p" id="ta">Check again</button><button class="btn" id="pe">Edit my details</button><button class="btn" id="so">Sign out</button></div>`);
   $("#ta").onclick=resolveRole;$("#pe").onclick=()=>profForm(d);$("#so").onclick=()=>LIVE.au.signOut(LIVE.auth)}
